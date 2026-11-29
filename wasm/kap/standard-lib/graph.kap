@@ -60,7 +60,7 @@ listToMatrix ⇐ (⍉(⍳≢)⍛(∊⌻))
 matrixToList ⇐ (⍸¨ ⊂[1])
 linksToMatrix ⇐ {(⍳2⍴1+⌈/∊⍵) ∊ ⍵}
 matrixToLinks ⇐ ⍸
-linksToList ⇐ {(1+⌈/∊⍵)↑(↑¨⍵)⫇(↑↓)¨⍵}
+linksToList ⇐ {(1+⌈/∊⍵) (↑ int:proto ⍬) (↑¨⍵)⫇(↑↓)¨⍵}
 listToLinks ⇐ {,/ (⍳≢⍵) ,¨¨ ⍵}
 $declare :export (listToMatrix matrixToList linksToMatrix matrixToLinks linksToList listToLinks)
 
@@ -70,7 +70,6 @@ jsonGraphToMatrix ⇐ {
 }
 
 $declare :export jsonGraphToMatrix
-
 
 jsonGraphToRenderLinks ⇐ {
 	edges ← {⍵["source" "target" "relation"]}¨ ⍵.edges
