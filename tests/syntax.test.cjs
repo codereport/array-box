@@ -5,9 +5,11 @@ const load = () => import('../src/syntax.js');
 
 test('Uiua sided subscripts inherit function and modifier colors', async () => {
     const { highlightCode } = await load();
+    const { uiuaGlyphDocs } = await import('../src/uiua-docs.js');
+    const stencil = Object.values(uiuaGlyphDocs).find(doc => doc.name === 'stencil').glyph;
     const examples = [
         ['⊂', 'syntax-uiua-function-dyadic'],
-        ['⧈', 'syntax-uiua-modifier-monadic'],
+        [stencil, 'syntax-uiua-modifier-monadic'],
         ['⊓', 'syntax-uiua-modifier-dyadic'],
     ];
     for (const [glyph, cssClass] of examples) {
@@ -18,8 +20,8 @@ test('Uiua sided subscripts inherit function and modifier colors', async () => {
     }
 
     // The expression reported in #231 has a right-sided stencil subscript.
-    assert.match(highlightCode('Mvmi ← /↧⧈⌟˜⍜∩⊥₁₀⊂', 'uiua'),
-        /<span class="syntax-uiua-modifier-monadic">⧈<\/span><span class="syntax-uiua-modifier-monadic">⌟<\/span>/);
+    assert.ok(highlightCode(`Mvmi ← /↧${stencil}⌟˜⍜∩⊥₁₀⊂`, 'uiua').includes(
+        `<span class="syntax-uiua-modifier-monadic">${stencil}</span><span class="syntax-uiua-modifier-monadic">⌟</span>`));
 });
 
 test('Uiua mixed subscripts keep their color until the next primitive', async () => {

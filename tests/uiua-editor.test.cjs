@@ -73,8 +73,13 @@ async function selection(page) {
 }
 
 test('Uiua keyboard and docs exclude deprecated glyphs', async t => {
+    const { loadUiuaPrimitives } = require('../scripts/scrape-uiua-docs.cjs');
+    const primitives = await loadUiuaPrimitives({});
+    const active = new Set(Object.values(primitives).map(info => info.glyph || info.ascii));
+    // A retired glyph can later be reassigned to an active primitive.
+    const deprecated = ['.', '∵', ':', '☇', '◰', '◫', '⧈', '⦷', '⊗']
+        .filter(glyph => !active.has(glyph));
     const page = await openEditor(t);
-    const deprecated = ['.', '∵', ':', '☇', '◰', '◫'];
     const docs = await page.evaluate(async glyphs => {
         const { getUiuaHoverContent } = await import('/src/keyboard.js');
         return glyphs.map(getUiuaHoverContent);
@@ -86,7 +91,7 @@ test('Uiua keyboard and docs exclude deprecated glyphs', async t => {
     const keyboardGlyphs = await page.locator('.array-keyboard-glyph').allTextContents();
     for (const glyph of deprecated) assert.ok(!keyboardGlyphs.includes(glyph), glyph);
     assert.ok(keyboardGlyphs.includes('≡'));
-    assert.ok(keyboardGlyphs.includes('⧈'));
+    assert.ok(keyboardGlyphs.includes(primitives.stencil.glyph));
     await page.keyboard.press('Escape');
 
     for (const glyph of deprecated) {

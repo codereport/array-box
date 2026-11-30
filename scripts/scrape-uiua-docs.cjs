@@ -20,15 +20,19 @@ const PRIMITIVES_URL = 'https://raw.githubusercontent.com/uiua-lang/uiua/main/si
 const JS_OUTPUT_FILE = path.join(__dirname, '..', 'src', 'uiua-docs.js');
 
 /** Keep upstream prose, but take glyphs, signatures, and availability from the runtime. */
+function mergeUiuaPrimitives(primitives, upstream) {
+    return Object.fromEntries(Object.entries(primitives).map(([name, info]) => [name, {
+        ...info,
+        description: upstream[name]?.description ?? info.description,
+    }]));
+}
+
 async function loadUiuaPrimitives(upstream) {
     const { initSync, uiua_primitives } = await import('../wasm/uiua_wasm.js');
     initSync({ module: fs.readFileSync(path.join(__dirname, '..', 'wasm', 'uiua_wasm_bg.wasm')) });
     const primitives = JSON.parse(uiua_primitives());
     if (Object.keys(primitives).length < 100) throw new Error('Uiua runtime primitive list looks incomplete');
-    for (const [name, info] of Object.entries(primitives)) {
-        info.description = upstream[name]?.description ?? info.description;
-    }
-    return primitives;
+    return mergeUiuaPrimitives(primitives, upstream);
 }
 
 /**
@@ -215,4 +219,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { loadUiuaPrimitives, scrapeUiuaDocs };
+module.exports = { loadUiuaPrimitives, mergeUiuaPrimitives, scrapeUiuaDocs };

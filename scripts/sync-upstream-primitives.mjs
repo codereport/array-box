@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Refresh upstream hover docs and add newly documented glyphs to search/highlighting. */
+/** Refresh upstream docs and glyphs. Use --uiua-only when rebuilding the Uiua runtime. */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -233,38 +233,19 @@ function fixKapLinks(code, headings) {
     return code.slice(0, start) + header + rebuilt + code.slice(end);
 }
 
-async function main() {
-    // Fetch remote sources before invoking generators that write files.
-    const [uiuaRaw, kapSource, tinyKeyboardSource, uiuaFont] = await Promise.all([
-        fetchText(uiuaUrl), fetchText(kapRawUrl), fetchText(tinyKeyboardUrl), getFont(uiuaFontUrl),
-    ]);
-    const upstreamUiua = JSON.parse(uiuaRaw);
-    if (Object.keys(upstreamUiua).length < 100) throw new Error('Uiua primitive list looks incomplete');
-    const uiua = await loadUiuaPrimitives(upstreamUiua);
-    const headings = kapHeadings(kapSource);
-    const tinyKeyboardRows = parseTinyKeyboard(tinyKeyboardSource);
+// Shared by the nightly sync and the runtime update workflow.
+async function syncUiua(uiua, uiuaFont) {
     const { uiuaGlyphDocs: previousUiuaDocs } = await import('../src/uiua-docs.js?before-sync');
-    const previousDocsCode = new Map(['uiua', 'tinyapl', 'bqn'].map(lang =>
-        [lang, readFileSync(src(`${lang}-docs.js`), 'utf8')]));
-
+    const previousDocsCode = readFileSync(src('uiua-docs.js'), 'utf8');
     await scrapeUiuaDocs(uiua);
-    for (const lang of ['tinyapl', 'bqn']) {
-        execFileSync(process.execPath, [path.join(root, 'scripts', `scrape-${lang}-docs.cjs`)], { stdio: 'inherit' });
-    }
-    const languageNames = { uiua: 'Uiua', tinyapl: 'TinyAPL', bqn: 'BQN' };
-    const changedDocs = [...previousDocsCode].filter(([lang, code]) =>
-        code !== readFileSync(src(`${lang}-docs.js`), 'utf8')).map(([lang]) => languageNames[lang]);
-
-    const [{ uiuaGlyphDocs }, { tinyaplGlyphDocs }, { bqnGlyphDocs }, keyboard, keymap, { syntaxRules }] = await Promise.all([
-        import('../src/uiua-docs.js?after-sync'), import('../src/tinyapl-docs.js'), import('../src/bqn-docs.js'),
-        import('../src/keyboard.js'), import('../src/keymap.js'), import('../src/syntax.js'),
+    const [{ uiuaGlyphDocs }, keyboard, keymap, { syntaxRules }] = await Promise.all([
+        import('../src/uiua-docs.js?after-sync'), import('../src/keyboard.js'),
+        import('../src/keymap.js'), import('../src/syntax.js'),
     ]);
-
-    const additions = { uiua: [], tinyapl: [], bqn: [], kap: [] };
+    const additions = [];
     const fontPath = path.join(root, 'fonts', 'Uiua386.ttf');
     const fontChanged = !readFileSync(fontPath).equals(uiuaFont);
     if (fontChanged) writeFileSync(fontPath, uiuaFont);
-    const tinyKeyboardChanges = syncTinyKeyboard(tinyKeyboardRows, keymap.tinyaplKeyboard);
     const uiuaCategories = {};
     for (const [name, info] of Object.entries(uiua)) {
         if (name.startsWith('&') || info.deprecated) continue;
@@ -275,14 +256,14 @@ async function main() {
             notes.push(`Uiua ${glyph} (${name}) has an unknown class: ${info.class}`);
             continue;
         }
-        additions.uiua.push([glyph, name]);
+        additions.push([glyph, name]);
         (uiuaCategories[JSON.stringify(categories)] ??= []).push(glyph);
     }
-    for (const [glyph, name] of additions.uiua) {
+    for (const [glyph, name] of additions) {
         // Names come directly from upstream's primitive list.
         if (!name) throw new Error(`Missing Uiua name for ${glyph}`);
     }
-    appendToExport(src('keyboard.js'), 'uiuaGlyphNames', additions.uiua.map(([glyph, name]) => `    ${jsString(glyph)}: ${jsString(name)},`));
+    appendToExport(src('keyboard.js'), 'uiuaGlyphNames', additions.map(([glyph, name]) => `    ${jsString(glyph)}: ${jsString(name)},`));
     for (const [pair, glyphs] of Object.entries(uiuaCategories)) {
         const [keymapCategory, syntaxCategory] = JSON.parse(pair);
         const unseenKeymap = glyphs.filter(g => !keymap.uiuaGlyphs[keymapCategory].includes(g));
@@ -295,6 +276,53 @@ async function main() {
     const renamedUiua = Object.entries(uiuaGlyphDocs).filter(([glyph, doc]) =>
         previousUiuaDocs[glyph]?.name && previousUiuaDocs[glyph].name !== doc.name);
     for (const [glyph, doc] of renamedUiua) renameUiuaGlyph(glyph, doc.name);
+
+    return [
+        additions.length && `- Uiua new glyphs: ${additions.map(([g]) => g).join(' ')}`,
+        retiredUiua.length && `- Uiua retired glyphs: ${retiredUiua.join(' ')}`,
+        renamedUiua.length && `- Uiua renamed primitives: ${renamedUiua.map(([g]) => g).join(' ')}`,
+        fontChanged && '- Updated Uiua font.',
+        previousDocsCode !== readFileSync(src('uiua-docs.js'), 'utf8') && '- Refreshed Uiua hover docs from upstream.',
+    ].filter(Boolean);
+}
+
+async function main() {
+    const uiuaOnly = process.argv.includes('--uiua-only');
+    // Fetch remote sources before invoking generators that write files.
+    const [uiuaRaw, kapSource, tinyKeyboardSource, uiuaFont] = await Promise.all([
+        fetchText(uiuaUrl), uiuaOnly ? null : fetchText(kapRawUrl),
+        uiuaOnly ? null : fetchText(tinyKeyboardUrl), getFont(uiuaFontUrl),
+    ]);
+    const upstreamUiua = JSON.parse(uiuaRaw);
+    if (Object.keys(upstreamUiua).length < 100) throw new Error('Uiua primitive list looks incomplete');
+    const uiua = await loadUiuaPrimitives(upstreamUiua);
+    const headings = uiuaOnly ? null : kapHeadings(kapSource);
+    const tinyKeyboardRows = uiuaOnly ? null : parseTinyKeyboard(tinyKeyboardSource);
+    // keyboard.js imports all language docs. Generate them before syncUiua
+    // loads that shared module so the nightly sync sees the refreshed exports.
+    const previousDocsCode = new Map();
+    if (!uiuaOnly) {
+        for (const lang of ['tinyapl', 'bqn']) {
+            previousDocsCode.set(lang, readFileSync(src(`${lang}-docs.js`), 'utf8'));
+            execFileSync(process.execPath, [path.join(root, 'scripts', `scrape-${lang}-docs.cjs`)], { stdio: 'inherit' });
+        }
+    }
+    const uiuaChanges = await syncUiua(uiua, uiuaFont);
+    if (uiuaOnly) {
+        console.log([...uiuaChanges, ...notes].join('\n') || 'Uiua editor data is already up to date.');
+        return;
+    }
+    const languageNames = { tinyapl: 'TinyAPL', bqn: 'BQN' };
+    const changedDocs = [...previousDocsCode].filter(([lang, code]) =>
+        code !== readFileSync(src(`${lang}-docs.js`), 'utf8')).map(([lang]) => languageNames[lang]);
+
+    const [{ tinyaplGlyphDocs }, { bqnGlyphDocs }, keyboard, keymap, { syntaxRules }] = await Promise.all([
+        import('../src/tinyapl-docs.js'), import('../src/bqn-docs.js'),
+        import('../src/keyboard.js'), import('../src/keymap.js'), import('../src/syntax.js'),
+    ]);
+
+    const additions = { tinyapl: [], bqn: [], kap: [] };
+    const tinyKeyboardChanges = syncTinyKeyboard(tinyKeyboardRows, keymap.tinyaplKeyboard);
 
     for (const [glyph, doc] of Object.entries(tinyaplGlyphDocs)) {
         if (keyboard.tinyaplGlyphNames[glyph]) continue;
@@ -354,10 +382,7 @@ async function main() {
     writeFileSync(kapNamesPath, JSON.stringify({ source: kapUrl, names: kapNames }, null, 2) + '\n');
 
     const changes = [
-        additions.uiua.length && `- Uiua new glyphs: ${additions.uiua.map(([g]) => g).join(' ')}`,
-        retiredUiua.length && `- Uiua retired glyphs: ${retiredUiua.join(' ')}`,
-        renamedUiua.length && `- Uiua renamed primitives: ${renamedUiua.map(([g]) => g).join(' ')}`,
-        fontChanged && '- Updated Uiua font.',
+        ...uiuaChanges,
         additions.tinyapl.length && `- TinyAPL new glyphs: ${additions.tinyapl.map(([g]) => g).join(' ')}`,
         tinyKeyboardChanges.length && `- TinyAPL keyboard keys updated: ${tinyKeyboardChanges.join(', ')}`,
         additions.bqn.length && `- BQN new glyphs: ${additions.bqn.map(([g]) => g).join(' ')}`,
