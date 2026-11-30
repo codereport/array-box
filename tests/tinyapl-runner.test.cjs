@@ -48,7 +48,10 @@ async function evaluate(page, code) {
     await page.keyboard.press('Enter');
     await page.locator('#output.show').waitFor();
     assert.equal(await page.locator('#loadingIndicator.show').count(), 0);
-    assert.equal(await page.locator('#codeInput').textContent(), code);
+    // Highlighting reparses HTML and normalizes CRLF to LF. Compare consistently
+    // whether the debounced highlight has run before this assertion or not.
+    const inputText = await page.locator('#codeInput').textContent();
+    assert.equal(inputText.replace(/\r\n?/g, '\n'), code.replace(/\r\n?/g, '\n'));
     return page.locator('#output').textContent();
 }
 
