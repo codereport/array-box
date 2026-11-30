@@ -855,9 +855,7 @@ export const uiuaGlyphNames = {
     '⤸': 'orient',
     '▽': 'keep',
     '⌕': 'find',
-    '⦷': 'mask',
     '∊': 'memberof',
-    '⊗': 'indexin',
     '⊥': 'base',
     
     // Mapping Modifiers
@@ -865,7 +863,6 @@ export const uiuaGlyphNames = {
     '⍚': 'inventory',
     '⊞': 'table',
     '⧅': 'tuples',
-    '⧈': 'stencil',
     '⊕': 'group',
     '⊜': 'partition',
     '⍩': 'case',
@@ -957,6 +954,10 @@ export const uiuaGlyphNames = {
     '⨱': 'outer product',
     '⍡': 'pattern',
     '⊨': 'validate',
+    // Added from upstream documentation; review placement and labels.
+    '⋉': 'indexin',
+    '⚇': 'mask',
+    '◫': 'stencil',
 };
 
 // Default keyboard layout (US QWERTY)
