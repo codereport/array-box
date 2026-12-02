@@ -160,17 +160,35 @@ test('TinyAPL compact trains preserve empty tines without adding diamonds around
     const { formatTinyaplFunctionTree, renderTinyaplExplainTree } = await load();
     // Actual interpreter representation of issue #242's ⦅+/·|·-⌺-∘\'a\'⦆.
     const tree = formatTinyaplFunctionTree(fn('⦅(+)/ ⋄  ⋄ | ⋄  ⋄ (-)⌺ ⋄ (-)∘(a)⦆'));
-    assert.equal(tree.source, '⦅+/·|·-⌺-∘a⦆');
-    assert.equal(tree.text, '  ┌─┴─┐\n  / ┌─┴──┐\n┌─┘ |   ┌┴─┐\n+       ⌺  ∘\n      ┌─┘ ┌┴┐\n      -   - a');
-    assert.deepEqual(tree.groups.at(-1).cols, [1, 2, 4, 6, 7, 8, 9, 10]);
+    assert.equal(tree.source, "⦅+/·|·-⌺-∘'a'⦆");
+    assert.equal(tree.text, "  ┌─┴─┐\n  / ┌─┴──┐\n┌─┘ |   ┌┴─┐\n+       ⌺  ∘\n      ┌─┘ ┌┴─┐\n      -   - 'a'");
+    assert.deepEqual(tree.groups.at(-1).cols, [1, 2, 4, 6, 7, 8, 9, 10, 11, 12]);
     assert.ok(!renderTinyaplExplainTree(tree).html.includes('⋄'));
 
     for (const [repr, source] of [
         ['⦅Foo ⋄  ⋄ Bar ⋄ +⦆', '⦅Foo·Bar+⦆'],
         ['⦅Foo ⋄ (+)∘(Bar)⦆', '⦅Foo+∘Bar⦆'],
         ['⦅(Foo)∘(+) ⋄ Bar⦆', '⦅Foo∘+Bar⦆'],
+        ['(ns→Foo)∘(⎕Unicode)', 'ns→Foo∘⎕Unicode'],
     ]) {
         assert.equal(formatTinyaplFunctionTree(fn(repr)).source, source);
+    }
+});
+
+test('TinyAPL unquoted string operands regain quotes and string highlighting in both tree rows and source', async () => {
+    const { formatTinyaplFunctionTree, renderTinyaplExplainTree } = await load();
+    for (const word of ['roygbv', 'rvbgyo', 'étoile']) {
+        // Function representations from the bundled runtime omit these quotes.
+        const tree = formatTinyaplFunctionTree(fn(`⦅${word} ⋄ , ⋄ ⊢⦆`));
+        const literal = `'${word}'`;
+        assert.equal(tree.source, `⦅${literal},⊢⦆`);
+        assert.ok(tree.text.includes(literal));
+        assert.equal(tree.root.f.kind, 'array');
+        assert.equal(tree.groups[0].combinator, 'fork-left-array');
+        assert.ok(tree.classes.slice(1, 1 + [...literal].length).every(css => css === 'syntax-string'));
+        const { html } = renderTinyaplExplainTree(tree);
+        assert.ok(html.includes(`<span class="syntax-string">&#039;${word}&#039;</span>`));
+        assert.ok(tree.groups[0].parts[0].cols.every(col => tree.classes[col] === 'syntax-string'));
     }
 });
 

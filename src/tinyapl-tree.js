@@ -170,6 +170,11 @@ function parseRepresentation(representation) {
         if (identifier && !MODIFIERS.has(ch)) {
             if (identifier[0].startsWith('_')) throw new Error('Modifier train');
             pos += [...identifier[0]].length;
+            // TinyAPL's function display drops string delimiters. A lowercase
+            // operand cannot name a function (including the final component of
+            // a qualified name), so restore it as a quoted string before layout.
+            const name = identifier[0].split('→').at(-1).replace(/^⎕/, '');
+            if (/^\p{Ll}/u.test(name)) return leaf(`'${identifier[0]}'`, 'array', 'syntax-string');
             return { ...leaf(identifier[0]), named: true };
         }
         throw new Error('Unsupported function representation');

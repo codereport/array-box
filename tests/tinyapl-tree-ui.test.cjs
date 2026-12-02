@@ -162,7 +162,7 @@ test('TinyAPL trains display empty tines as middle dots without extra diamonds',
     const page = await openEditor(t);
     await evaluate(page, 'EmptyTines');
     assert.equal(await page.locator('#explainTreeRoot .explain-source-char').allTextContents()
-        .then(chars => chars.join('')), '⦅+/·|·-⌺-∘a⦆');
+        .then(chars => chars.join('')), "⦅+/·|·-⌺-∘'a'⦆");
     await page.locator('#explainTreeRoot [data-col="4"]').hover();
     await page.locator('#explainTooltip.show').waitFor();
     assert.equal(await page.locator('#explainTooltipName').textContent(), '2-train (atop)');

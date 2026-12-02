@@ -126,3 +126,24 @@ test('TinyAPL native errors are reported as failures and do not prevent the next
     await evaluate(page, 'F ← {\n⍵\n}\nF 10');
     assert.equal(await page.locator('#output.error').count(), 0);
 });
+
+test('evaluated TinyAPL string operands appear quoted in yellow in the source and train tree', async t => {
+    const page = await openEditor(t);
+    const code = `s  ← 'roygbv'
+t  ← 'rvbgyo'
+P1 ← ⦅+/6-6|·-⌺0,s∘⍳⦆
+P2 ← P1∘⦅t∊≠⊣⦆
+P2`;
+    for (const aoc of [false, true]) {
+        if (aoc) await page.keyboard.press('Control+Shift+a');
+        await evaluate(page, code);
+        const tree = page.locator('#explainTreeRoot');
+        assert.equal(await tree.locator('.explain-source-char.syntax-string').allTextContents()
+            .then(chars => chars.join('')), "'roygbv''rvbgyo'");
+        const strings = tree.locator('.syntax-string:not(.explain-source-char)');
+        assert.deepEqual((await strings.allTextContents()).sort(), ["'roygbv'", "'rvbgyo'"].sort());
+        assert.ok(await strings.evaluateAll(elements => elements.every(element =>
+            getComputedStyle(element).color === getComputedStyle(document.querySelector('#codeInput .syntax-string')).color)));
+        if (aoc) assert.ok(await tree.locator('.aoc-tree-light').count() > 0);
+    }
+});
