@@ -110,6 +110,9 @@ test('AoC links round-trip puzzle, code, and background without replacing saved 
     await page.locator('#explainTreeRoot').waitFor();
     assert.equal(await page.locator('#codeInput').textContent(), TREE_CODE);
     assert.equal(await page.locator('#aocPanel').isVisible(), true);
+    assert.equal(await page.locator('#aocMinimize').getAttribute('aria-expanded'), 'false');
+    assert.equal(await page.locator('#aocMinimize').textContent(), 'Edit inputs');
+    assert.equal(await page.locator('#aocData').isVisible(), false);
     assert.equal(await page.locator('#aocYear').inputValue(), '2025');
     assert.equal(await page.locator('#aocDay').inputValue(), '7');
     assert.equal(await page.locator('#aocPart2').getAttribute('aria-pressed'), 'true');
@@ -121,6 +124,8 @@ test('AoC links round-trip puzzle, code, and background without replacing saved 
     assert.equal(await storage(page), saved);
     assert.deepEqual(requests.find(request => request.path.endsWith('/eval')).body, { code: TREE_CODE, input: '' });
 
+    await page.locator('#aocMinimize').click();
+    assert.equal(await page.locator('#aocData').isVisible(), true);
     await page.locator('#codeInput').fill('7+8');
     await page.locator('#aocData').fill('temporary input');
     await page.locator('#aocExpected2').fill('15');
@@ -193,6 +198,7 @@ test('empty-editor links preserve AoC context and background without a permalink
     assert.equal(link.searchParams.get('bg'), 'aurora');
     assert.equal(requests.filter(request => request.path.endsWith('/p')).length, 0);
     await startup(page, link.href);
+    assert.equal(await page.locator('#aocMinimize').getAttribute('aria-expanded'), 'false');
     assert.equal(await page.locator('#aocYear').inputValue(), '2024');
     assert.equal(await page.locator('#aocDay').inputValue(), '25');
     assert.equal(await page.locator('#aocPart2').getAttribute('aria-pressed'), 'true');
@@ -222,6 +228,7 @@ test('server-injected permalink codes also restore AoC and background URL settin
         injectedCode: 'old1', links: new Map([['old1', { lang: 'apl', code: TREE_CODE }]]) });
     await page.locator('#explainTreeRoot').waitFor();
     assert.match(await page.locator('#codeInput').getAttribute('class'), /\bapl\b/);
+    assert.equal(await page.locator('#aocMinimize').getAttribute('aria-expanded'), 'false');
     assert.equal(await page.locator('#aocYear').inputValue(), '2023');
     assert.equal(await page.locator('#aocDay').inputValue(), '8');
     assert.equal(await page.locator('#aocPart2').getAttribute('aria-pressed'), 'true');

@@ -69,8 +69,9 @@ Inputs, expected answers, and solutions are saved in this browser per puzzle,
 with separate expected answers for each part. Both parts share a solution, saved
 separately by language. **Ctrl+L** shares the solution, language, AoC mode, year,
 day, part, and selected background. Inputs, expected answers, and AoC results
-stay out of the link. Shared AoC work opens separately from your saved puzzles;
-changes to it stay in that tab. No AoC account connection is needed.
+stay out of the link. Shared AoC work opens with the panel minimized, separately
+from your saved puzzles; changes to it stay in that tab. No AoC account connection
+is needed.
 
 The local preview serves TinyAPL's pinned WASI dependency from `node_modules`,
 so run `npm install` first if dependencies are missing. The five browser runtimes

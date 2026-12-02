@@ -17,7 +17,7 @@ export function installAocMode({ host, getCode, setCode, getLanguage, run, onCha
     };
     // Open shared work separately from the reader's saved code and private inputs.
     if (sharedWorkspace) Object.assign(state, {
-        year: now.getFullYear(), day: 1, part: '1', dataset: 'example', minimized: false, puzzles: {},
+        year: now.getFullYear(), day: 1, part: '1', dataset: 'example', minimized: true, puzzles: {},
     });
     state.enabled = query.has('aoc') ? query.get('aoc') === '1' : !hasPermalink && state.enabled === true;
     if (state.enabled) {
