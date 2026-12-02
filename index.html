@@ -3705,6 +3705,11 @@
         }, true);
 
         document.addEventListener('keydown', (e) => {
+            if (!e.isComposing && e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey && e.key.toLowerCase() === 'l') {
+                e.preventDefault();
+                handleCreatePermalink();
+                return;
+            }
             if (e.target.closest('.aoc-panel')) return;
             // Escape to close comparison table
             if (e.key === 'Escape' && isCompareVisible()) {
@@ -3765,13 +3770,6 @@
             if (e.ctrlKey && e.key === 'b') {
                 e.preventDefault();
                 toggleFontsScreen();
-                return;
-            }
-
-            // Ctrl+L to create permalink
-            if (e.ctrlKey && e.key === 'l') {
-                e.preventDefault();
-                handleCreatePermalink();
                 return;
             }
 
@@ -4073,16 +4071,18 @@
         // Handle Ctrl+L to generate permalink
         async function handleCreatePermalink() {
             const code = getInputText();
+            const params = new URLSearchParams(aocMode?.permalinkParams);
+            if (matrixRain.sceneId) params.set('bg', matrixRain.sceneId);
 
             // If editor is empty, generate a lightweight param-based link
             if (!code.trim()) {
                 const baseUrl = window.location.origin;
                 // kb=<lang> implies both language + keyboard open; lang=<lang> is language only
-                const paramStr = (visualKeyboard && visualKeyboard.isVisible())
-                    ? `kb=${currentLanguage}`
-                    : `lang=${currentLanguage}`;
-                const shareUrl = `${baseUrl}/?${paramStr}`;
-                history.replaceState(null, '', `?${paramStr}`);
+                params.set((visualKeyboard && visualKeyboard.isVisible()) ? 'kb' : 'lang', currentLanguage);
+                if (!aocMode?.enabled) params.set('aoc', '0');
+                const path = `/?${params}`;
+                const shareUrl = baseUrl + path;
+                history.replaceState(null, '', path);
                 navigator.clipboard.writeText(shareUrl).then(() => {
                     showFeedbackMessage('Link copied to clipboard', '#10b981', 'white');
                 }).catch(() => {
@@ -4093,12 +4093,11 @@
 
             const shortCode = await createPermalink();
             if (shortCode) {
-                // Update URL with hash (for local navigation)
-                history.replaceState(null, '', '#' + shortCode);
-
-                // Copy shareable URL with hash format
+                // Keep view settings in the URL; the existing server stores code only.
+                const path = `/${params.size ? '?' + params : ''}#${shortCode}`;
+                history.replaceState(null, '', path);
                 const baseUrl = window.location.origin;
-                const shareUrl = `${baseUrl}/#${shortCode}`;
+                const shareUrl = baseUrl + path;
                 navigator.clipboard.writeText(shareUrl).then(() => {
                     // Show brief feedback
                     showPermalinkFeedback(shortCode);
@@ -4298,7 +4297,7 @@
 
             // Update URL to hash format for consistency (if we came from /p/:code)
             if (window.PERMALINK_CODE && window.location.pathname.startsWith('/p/')) {
-                window.history.replaceState(null, '', `/#${code}`);
+                window.history.replaceState(null, '', `/${window.location.search}#${code}`);
             }
 
             return { code, ...state };
@@ -4318,9 +4317,11 @@
             if (initialLanguage !== currentLanguage) {
                 switchLanguage(initialLanguage);
             }
+            if (urlParams.has('bg')) matrixRain.setScene(urlParams.get('bg'));
 
             if (permalinkState) {
                 setInputText(permalinkState.code);
+                aocMode?.restore({ code: permalinkState.code });
                 applySyntaxHighlighting();
                 editorFeatures.handleAutoExpand();
                 evaluateCode();

@@ -7,20 +7,30 @@ export function installAocMode({ host, getCode, setCode, getLanguage, run, onCha
     let saved;
     try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch { /* Storage may be unavailable. */ }
     const now = new Date();
+    const query = new URLSearchParams(location.search);
+    const hasPermalink = Boolean(location.hash || window.PERMALINK_CODE);
+    const sharedWorkspace = hasPermalink || (query.get('aoc') === '1' &&
+        ['year', 'day', 'part'].some(key => query.has(key)));
     const state = {
         enabled: false, minimized: false, year: now.getFullYear(), day: 1, part: '1', dataset: 'example', puzzles: {},
         ...saved,
     };
-    state.year = Math.max(2015, Math.min(now.getFullYear(), Number(state.year) || now.getFullYear()));
-    state.day = Math.max(1, Math.min(25, Number(state.day) || 1));
+    // Open shared work separately from the reader's saved code and private inputs.
+    if (sharedWorkspace) Object.assign(state, {
+        year: now.getFullYear(), day: 1, part: '1', dataset: 'example', minimized: false, puzzles: {},
+    });
+    state.enabled = query.has('aoc') ? query.get('aoc') === '1' : !hasPermalink && state.enabled === true;
+    if (state.enabled) {
+        for (const key of ['year', 'day', 'part']) {
+            if (query.has(key)) state[key] = query.get(key);
+        }
+    }
+    state.year = Math.max(2015, Math.min(now.getFullYear(), Math.trunc(Number(state.year)) || now.getFullYear()));
+    state.day = Math.max(1, Math.min(25, Math.trunc(Number(state.day)) || 1));
     state.part = state.part === '2' ? '2' : '1';
     state.dataset = state.dataset === 'full' ? 'full' : 'example';
     state.minimized = state.minimized === true;
     if (!state.puzzles || typeof state.puzzles !== 'object') state.puzzles = {};
-    const query = new URLSearchParams(location.search);
-    // Shared code opens without the reader's remembered private dataset.
-    state.enabled = !location.hash && !window.PERMALINK_CODE &&
-        (query.has('aoc') ? query.get('aoc') === '1' : state.enabled === true);
     let normalCode = getCode();
     let busy = false;
     let restored = false;
@@ -74,6 +84,7 @@ export function installAocMode({ host, getCode, setCode, getLanguage, run, onCha
     const status = $('aocStatus');
     const year = $('aocYear');
     const day = $('aocDay');
+    if (sharedWorkspace) $('aocStorage').textContent = 'Shared workspace. Changes stay in this tab; your saved puzzles are unchanged.';
     for (let value = now.getFullYear(); value >= 2015; value--) year.add(new Option(value, value));
     for (let value = 1; value <= 25; value++) day.add(new Option(value, value));
 
@@ -86,6 +97,7 @@ export function installAocMode({ host, getCode, setCode, getLanguage, run, onCha
     }
     function save() {
         clearTimeout(saveTimer);
+        if (sharedWorkspace) return;
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
         catch { $('aocStorage').textContent = 'Browser storage is unavailable or full. Keep a copy before closing this tab.'; }
     }
@@ -231,9 +243,21 @@ export function installAocMode({ host, getCode, setCode, getLanguage, run, onCha
         toggle,
         decorateTree(root) { if (state.enabled && root) decorateTree(root); },
         get enabled() { return state.enabled; },
+        get permalinkParams() {
+            return state.enabled ? { aoc: '1', year: String(state.year), day: String(state.day), part: state.part } : {};
+        },
         get input() { return state.enabled ? data.value : undefined; },
         get revision() { return revision; },
-        restore() { if (state.enabled) loadCode(); restored = true; render(); },
+        restore({ code } = {}) {
+            if (state.enabled) {
+                if (code !== undefined) {
+                    puzzle().code[getLanguage()] = code;
+                    setCode(code);
+                } else loadCode();
+            }
+            restored = true;
+            render();
+        },
         beforeLanguageChange() { rememberCode(); save(); },
         languageChanged() { if (state.enabled && restored) { loadCode(); invalidate(); } render(); },
         codeChanged() {

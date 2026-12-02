@@ -501,6 +501,12 @@ export function installMatrixRain(initialGlyphs, inputElement, getGlyphColor = (
     inputElement?.addEventListener('input', onInput);
     inputElement?.addEventListener('compositionend', onCompositionEnd);
     return {
+        get sceneId() { return BACKGROUND_SCENES[sceneIndex]?.id ?? null; },
+        setScene(id) {
+            if (id === 'none') { disable(); return; }
+            const index = BACKGROUND_SCENES.findIndex(scene => scene.id === id);
+            if (index >= 0) selectScene(index);
+        },
         setGlyphs(glyphs) {
             glyphPool = [...glyphs];
             highlights.clear();

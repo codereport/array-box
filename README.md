@@ -67,8 +67,10 @@ inserts a solution that counts lines.
 
 Inputs, expected answers, and solutions are saved in this browser per puzzle,
 with separate expected answers for each part. Both parts share a solution, saved
-separately by language. Sharing a link includes solution code only;
-datasets and AoC results are excluded. No AoC account connection is needed.
+separately by language. **Ctrl+L** shares the solution, language, AoC mode, year,
+day, part, and selected background. Inputs, expected answers, and AoC results
+stay out of the link. Shared AoC work opens separately from your saved puzzles;
+changes to it stay in that tab. No AoC account connection is needed.
 
 The local preview serves TinyAPL's pinned WASI dependency from `node_modules`,
 so run `npm install` first if dependencies are missing. The five browser runtimes
@@ -106,6 +108,8 @@ Set `PORT` to choose a different preview port.
 | `Escape`             | Return to one cursor             |
 | `Alt+Up/Down`        | Cycle through input history      |
 | `F1`                 | Show docs for glyph at cursor    |
+
+Permalinks remember the selected background in both Box and Advent of Code modes.
 
 With multiple cursors, typing, glyph prefixes, deletion, and pasting edit every
 selection. Arrow keys move every cursor; hold `Shift` to select or `Ctrl` to move
