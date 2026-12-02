@@ -31,6 +31,7 @@
     <link rel="stylesheet" href="src/theme.css">
     <link rel="stylesheet" href="src/tinyapl-evaluation.css">
     <link rel="stylesheet" href="src/matrix-rain.css">
+    <link rel="stylesheet" href="src/aoc-mode.css">
 
     <style>
         /* App-specific styles (layout, components) */
@@ -1547,6 +1548,10 @@
                             <span class="help-key">ctrl + shift + r</span>
                             <span class="help-desc">reset (evaluation tree)</span>
                         </div>
+                        <div class="help-row">
+                            <span class="help-key">ctrl + shift + a</span>
+                            <span class="help-desc">toggle AoC mode</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1990,11 +1995,9 @@
 
             try {
                 const processedCode = prepareTinyaplCode(code);
-                console.log('[TinyAPL] Processing code:', processedCode);
 
                 // Run code
                 const result = await tinyaplModule.runCode(tinyaplContext, processedCode);
-                console.log('[TinyAPL] Raw result:', result);
 
                 // Handle different result formats
                 let value, success;
@@ -2035,7 +2038,6 @@
                     // Draw supported function values; use show() for all other output.
                     const functionTree = formatTinyaplFunctionTree(value);
                     let output = functionTree ? functionTree.text : await tinyaplModule.show(value);
-                    console.log('[TinyAPL] show() output:', output);
 
                     // Prepend any stdout output (from ⎕← in user code)
                     if (outputBuffer) {
@@ -2466,6 +2468,8 @@
         import { translatePrimitives, translateArrayLiterals, clearTranslationCache } from './src/primitive-translate.js';
         import { primitiveMap, compareLanguages, lookupPrimitive, parsePrimitives, getPrimitiveName, getEquivalent, hasValence, isScalar, getAvailableRanks, getDefaultRank } from './src/primitive-compare.js';
         import { installMatrixRain } from './src/matrix-rain.js';
+        import { prepareAocCode } from './src/aoc-input.js';
+        import { installAocMode } from './src/aoc-mode.js';
 
         // Glyph documentation by language
         const glyphDocsByLanguage = {
@@ -2738,7 +2742,7 @@
                 name: 'BQN',
                 logo: 'assets/bqn.svg',
                 fontClass: 'bqn',
-                evaluate: async (code) => {
+                evaluate: async (code, input) => {
                     const startTime = performance.now();
 
                     if (!window.cbqnWasm || !window.cbqnWasm.isReady()) {
@@ -2750,7 +2754,7 @@
                     }
 
                     try {
-                        const result = await window.cbqnWasm.eval(code);
+                        const result = await window.cbqnWasm.eval(prepareAocCode('bqn', code, input));
                         const duration = Math.round(performance.now() - startTime);
 
                         // Log to server manager (fire and forget)
@@ -2809,7 +2813,7 @@
                 name: 'Uiua',
                 logo: 'assets/uiua.png',
                 fontClass: 'uiua',
-                evaluate: async (code) => {
+                evaluate: async (code, input) => {
                     const startTime = performance.now();
 
                     // Wait for WASM to load if not ready
@@ -2832,7 +2836,8 @@
                     }
 
                     try {
-                        const result = window.uiuaWasm.eval(code);
+                        const result = window.uiuaWasm.eval(prepareAocCode('uiua', code, input));
+                        const editorFormat = input == null ? result : window.uiuaWasm.format(code);
                         const duration = Math.round(performance.now() - startTime);
 
                         // Log to server manager (fire and forget)
@@ -2850,9 +2855,9 @@
                         return {
                             success: result.success,
                             output: result.output || '',
-                            formatted: result.formatted ?? null,
-                            glyphMap: result.glyph_map || [],
-                            diagnostics: result.diagnostics || []
+                            formatted: editorFormat?.formatted ?? null,
+                            glyphMap: editorFormat?.glyph_map || [],
+                            diagnostics: input == null ? result.diagnostics || [] : []
                         };
                     } catch (error) {
                         return {
@@ -2866,7 +2871,7 @@
                 name: 'J',
                 logo: 'assets/j_logo.svg',
                 fontClass: 'j',
-                evaluate: async (code) => {
+                evaluate: async (code, input) => {
                     const startTime = performance.now();
 
                     if (!window.jWasm || !window.jWasm.isReady()) {
@@ -2878,7 +2883,7 @@
                     }
 
                     try {
-                        const result = await window.jWasm.eval(code);
+                        const result = await window.jWasm.eval(prepareAocCode('j', code, input));
                         const duration = Math.round(performance.now() - startTime);
 
                         // Log to server manager (fire and forget)
@@ -2906,7 +2911,7 @@
                 name: 'APL',
                 logo: 'assets/apl.png',
                 fontClass: 'apl',
-                evaluate: async (code) => {
+                evaluate: async (code, input) => {
                     const controller = new AbortController();
                     const timeout = setTimeout(() => controller.abort(), 15000);
                     try {
@@ -2916,7 +2921,7 @@
                             headers: {
                                 'Content-Type': 'application/json',
                             },
-                            body: JSON.stringify({ code: code }),
+                            body: JSON.stringify({ code, ...(input == null ? {} : { input }) }),
                             signal: controller.signal
                         });
 
@@ -2964,7 +2969,7 @@
                 name: 'Kap',
                 logo: 'assets/kap.png',
                 fontClass: 'kap',
-                evaluate: async (code) => {
+                evaluate: async (code, input) => {
                     const startTime = performance.now();
 
                     // Check if Kap JS is available
@@ -2987,7 +2992,7 @@
                     }
 
                     try {
-                        const result = await window.kapJs.eval(code);
+                        const result = await window.kapJs.eval(prepareAocCode('kap', code, input));
                         const duration = Math.round(performance.now() - startTime);
 
                         // Log to server manager (fire and forget)
@@ -3015,7 +3020,7 @@
                 name: 'TinyAPL',
                 logo: 'assets/tinyapl.svg',
                 fontClass: 'tinyapl',
-                evaluate: async (code) => {
+                evaluate: async (code, input) => {
                     const startTime = performance.now();
 
                     // Check if TinyAPL WASM is available
@@ -3038,7 +3043,7 @@
                     }
 
                     try {
-                        const result = await window.tinyaplWasm.eval(code);
+                        const result = await window.tinyaplWasm.eval(prepareAocCode('tinyapl', code, input));
                         const duration = Math.round(performance.now() - startTime);
 
                         // Log to server manager (fire and forget)
@@ -3068,6 +3073,8 @@
         let currentLanguage = 'apl';
         let currentKeyboardCleanup = null;
         let lastResult = null; // Store last evaluation result for permalinks
+        let evaluationInFlight = false;
+        let aocMode;
 
         // Input history for cycling through previous evaluations
         const codeHistory = [];
@@ -3685,6 +3692,20 @@
 
         // Global keyboard shortcuts
         document.addEventListener('keydown', (e) => {
+            if (e.isComposing || !e.ctrlKey || !e.shiftKey || e.altKey || e.metaKey ||
+                e.key.toLowerCase() !== 'a') return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            if (e.repeat) return;
+            closeLangPicker();
+            helpScreen.classList.remove('show');
+            fontsScreen.classList.remove('show');
+            aocMode?.toggle();
+            codeInput.focus();
+        }, true);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.target.closest('.aoc-panel')) return;
             // Escape to close comparison table
             if (e.key === 'Escape' && isCompareVisible()) {
                 e.preventDefault();
@@ -3831,7 +3852,7 @@
             const comboboxInputEl = document.getElementById('comboboxInput');
 
             if (document.activeElement !== codeInput &&
-                !e.target.closest('.tinyapl-evaluation') &&
+                !e.target.closest('.tinyapl-evaluation, .aoc-panel') &&
                 document.activeElement !== comboboxInputEl &&
                 !keyboardWrapper &&
                 !isHelpScreenVisible() &&
@@ -3917,11 +3938,15 @@
         });
 
         function switchLanguage(lang) {
+            // innerText excludes hidden content. Restore the editor before
+            // saving or loading AoC solutions and applying highlighting.
+            closeLangPicker();
             multiCursor.reset();
+            aocMode?.beforeLanguageChange();
             const oldLang = currentLanguage;
 
             // Translate primitives and array literals in the code before switching
-            if (oldLang !== lang) {
+            if (oldLang !== lang && !aocMode?.enabled) {
                 const currentCode = getInputText();
                 if (currentCode.trim()) {
                     let translatedCode = translatePrimitives(currentCode, oldLang, lang);
@@ -3965,6 +3990,8 @@
             // Update keyboard overlay for new language
             updateKeyboardForLanguage(lang);
 
+            aocMode?.languageChanged();
+
             // Re-apply syntax highlighting for new language (immediate to prevent flicker)
             applySyntaxHighlightingImmediate();
 
@@ -3989,7 +4016,7 @@
             let result = null;
             let resultHtml = null;
             const codeMatchesLastEval = lastEvaluatedCode && lastEvaluatedCode === code.trim();
-            if (codeMatchesLastEval && lastResult && lastResult.success) {
+            if (!aocMode?.enabled && codeMatchesLastEval && lastResult && lastResult.success) {
                 if (lastResult.output) result = lastResult.output;
                 if (lastResult.outputHtml) resultHtml = lastResult.outputHtml;
             }
@@ -4093,7 +4120,7 @@
             let result = null;
             let resultHtml = null;
             const codeMatchesLastEval = lastEvaluatedCode && lastEvaluatedCode === code.trim();
-            if (codeMatchesLastEval && lastResult && lastResult.success) {
+            if (!aocMode?.enabled && codeMatchesLastEval && lastResult && lastResult.success) {
                 if (lastResult.output) result = lastResult.output;
                 if (lastResult.outputHtml) resultHtml = lastResult.outputHtml;
             }
@@ -4300,6 +4327,7 @@
                 return;
             }
 
+            aocMode?.restore();
             applySyntaxHighlighting();
 
             if (overlayParam && visualKeyboard) {
@@ -4428,6 +4456,7 @@
 
         // Evaluation function (optional code = evaluate that string, e.g. selected text; else full input)
         async function evaluateCode(optionalCode, { evaluationTree = false } = {}) {
+            if (evaluationInFlight) return;
             const inputBeforeEvaluation = getInputText();
             const rawCode = optionalCode != null ? optionalCode : inputBeforeEvaluation;
             const code = currentLanguage === 'uiua' ? rawCode : rawCode.trim();
@@ -4445,13 +4474,22 @@
             output.classList.remove('show');
             loadingIndicator.classList.add('show');
 
+            const input = aocMode?.input;
+            const aocRevision = aocMode?.revision;
+            aocMode?.begin();
+            evaluationInFlight = true;
             let result;
             try {
-                result = await langConfig.evaluate(code);
+                result = await langConfig.evaluate(code, input);
+            } catch (error) {
+                result = { success: false, output: error.message || String(error) };
             } finally {
                 // Hide loading indicator
                 loadingIndicator.classList.remove('show');
+                evaluationInFlight = false;
             }
+            aocMode?.finish(result, aocRevision);
+            if (aocMode && aocMode.revision !== aocRevision && aocRevision != null) return;
 
             // Store result for permalinks (use plain text output)
             lastResult = result;
@@ -5970,6 +6008,21 @@
         // Event delegation on the output element.
         // Only .explain-source-char spans (row 0 glyphs) trigger highlighting —
         // hovering the connector tree below has no effect.
+        aocMode = installAocMode({
+            host: document.querySelector('.input-container'),
+            getCode: getInputText,
+            setCode(text) {
+                setInputText(text);
+                applySyntaxHighlightingImmediate();
+                editorFeatures.handleAutoExpand();
+            },
+            getLanguage: () => currentLanguage,
+            run: () => evaluateCode(),
+            onChange: () => hideOutput(),
+            onResize: () => requestAnimationFrame(constrainHeights),
+        });
+        codeInput.addEventListener('input', () => aocMode.codeChanged());
+
         const outputEl = document.getElementById('output');
         outputEl.addEventListener('mouseover', (e) => {
             const target = e.target.closest('.explain-source-char[data-groups]');

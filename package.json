@@ -5,6 +5,7 @@
   "type": "module",
   "main": "./src/keymap.js",
   "scripts": {
+    "serve:local": "node scripts/serve-local.mjs",
     "serve:public": "bash scripts/serve-public.sh",
     "test": "npm run test:app && node tests/run-tests.js",
     "test:app": "node --test --test-reporter=./scripts/test-reporter.mjs tests/*.test.cjs",

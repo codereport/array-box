@@ -32,6 +32,41 @@ A code editor and runner for array programming languages: **BQN**, **APL**, **J*
   named function results, with syntax colors, hover explanations, and image export
 - Primitive translation when switching languages
 - Dark theme (Dracula-style palette)
+- Advent of Code mode with separate example/full inputs, text-file import,
+  expected-answer checks, and saved work per puzzle, part, and language
+
+### Advent of Code mode
+
+Run `npm run serve:local` and open
+[the local AoC workspace](http://localhost:8000/?aoc=1&lang=bqn).
+Use **Ctrl+Shift+A** to enter or leave the workspace. Select a year, day,
+and part, then paste data into **Example input** or **Full input**, or import a
+text file. Use the **P1 / P2** buttons to switch solutions, and enter
+each part's optional expected example answer in its own field at the top.
+Click **Run example** or **Run full input**. `Enter` in the solution editor also evaluates
+the selected dataset; `Ctrl+Enter` runs from the data panel.
+Once inputs are ready, **Minimize** keeps the puzzle summary, part buttons, both
+expected-answer fields, input tabs, Run button, and result status visible.
+**Edit inputs** expands the panel again. The minimized view is remembered in
+this browser.
+
+Solutions receive `input` (the original text) and `lines` (a vector of strings;
+boxed in APL, J, Kap, and Uiua). Uiua uses `Input` and `Lines`. Whitespace and
+interior blank lines are preserved. `lines` normalizes line endings and removes
+one final line terminator, while `input` retains the original text. **Use starter**
+inserts a solution that counts lines.
+
+Inputs, expected answers, and solutions are saved in this browser per puzzle,
+with separate solutions and expected answers for each part. Solutions are also
+saved separately by language. Sharing a link includes solution code only;
+datasets and AoC results are excluded. No AoC account connection is needed.
+
+The local preview serves TinyAPL's pinned WASI dependency from `node_modules`,
+so run `npm install` first if dependencies are missing. The five browser runtimes
+work without a backend. APL uses the separate local Dyalog server on port 8081:
+`node servers/apl-server.cjs 8081 --no-sandbox`. The preview overrides backend
+configuration in its responses to use localhost, without changing `config.js`.
+Set `PORT` to choose a different preview port.
 
 ### Keyboard Shortcuts
 
@@ -44,6 +79,7 @@ A code editor and runner for array programming languages: **BQN**, **APL**, **J*
 | `Ctrl+Shift+Enter`   | TinyAPL evaluation tree (selection or all code) |
 | `Ctrl+Shift+E`       | Expand all in the visible evaluation tree |
 | `Ctrl+Shift+R`       | Reset the visible evaluation tree |
+| `Ctrl+Shift+A`       | Toggle Advent of Code mode       |
 | `Ctrl+Up/Down`       | Switch language                  |
 | `Ctrl+K`             | Toggle keyboard overlay          |
 | `Ctrl+H`             | Toggle help screen               |

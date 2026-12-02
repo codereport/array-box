@@ -1,0 +1,80 @@
+.aoc-mode .container { align-items: center; min-width: min(100%, 980px); margin-block: 55px; }
+.aoc-mode.aoc-compact .container { margin-block: auto; }
+.aoc-mode .input-container { gap: 0; }
+.aoc-mode .code-input { padding: 22px; }
+.aoc-mode .keyboard-hint { display: none; }
+.aoc-panel { background: #182230; border: 1px solid #465165; border-radius: 14px; margin-bottom: 20px; padding: 22px; font: 14px/1.5 system-ui; }
+.aoc-panel[hidden], .aoc-panel [hidden] { display: none; }
+.aoc-heading { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.aoc-heading strong { font-size: 20px; font-weight: 600; white-space: nowrap; }
+.aoc-heading #aocPuzzleSummary { white-space: nowrap; }
+.aoc-heading .aoc-text-button { margin-left: auto; }
+.aoc-heading span, .aoc-data-footer, .aoc-storage { color: #a8b3c4; }
+.aoc-panel label { display: flex; flex-direction: column; gap: 5px; }
+.aoc-puzzle-controls, .aoc-run-controls { display: flex; align-items: end; gap: 14px; flex-wrap: wrap; }
+.aoc-puzzle-controls { margin-bottom: 20px; }
+.aoc-panel select, .aoc-panel input[type="text"] { background: #111827; border: 1px solid #4b5563; border-radius: 6px; color: #e5e7eb; padding: 8px 10px; font: inherit; }
+.aoc-panel select { min-width: 65px; }
+.aoc-panel a { color: #8be9fd; text-decoration: none; padding-bottom: 8px; }
+.aoc-panel a:first-of-type { margin-left: auto; }
+.aoc-panel a:hover { text-decoration: underline; }
+.aoc-panel button { font: inherit; cursor: pointer; }
+.aoc-tabs { display: flex; gap: 20px; border-bottom: 1px solid #465165; }
+.aoc-tabs button { padding: 8px 0 10px; background: none; color: #a8b3c4; border: 0; border-bottom: 2px solid transparent; }
+.aoc-tabs button[aria-selected="true"] { color: #8be9fd; border-bottom-color: #8be9fd; }
+#aocData { display: block; width: 100%; height: 180px; min-height: 90px; max-height: 500px; resize: vertical; margin-top: 14px; border: 1px solid #465165; border-radius: 7px; padding: 13px; background: #111827; color: #e5e7eb; font: 15px/1.55 'JetBrains Mono', monospace; tab-size: 4; }
+.aoc-data-footer { display: flex; justify-content: space-between; align-items: center; margin: 8px 0 17px; }
+.aoc-upload { position: relative; cursor: pointer; color: #8be9fd; padding: 4px 0; }
+.aoc-upload input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.aoc-upload:focus-within { outline: 2px solid #8be9fd; outline-offset: 3px; }
+.aoc-part-controls { display: flex; align-items: center; gap: 10px; }
+.aoc-part-option { display: flex; align-items: center; gap: 5px; }
+.aoc-part-button { background: #111827; border: 1px solid #465165; border-radius: 6px; color: #a8b3c4; padding: 4px 8px; white-space: nowrap; height: 30px; }
+.aoc-part-button[aria-pressed="true"] { background: #8be9fd18; border-color: #8be9fd; color: #8be9fd; }
+.aoc-part-controls input[type="text"] { width: 13ch; min-width: 0; padding: 4px 6px; height: 30px; text-align: center; }
+.aoc-primary { padding: 9px 19px; background: #8be9fd; color: #111827; font-weight: 600 !important; border: 1px solid #8be9fd; border-radius: 6px; }
+.aoc-primary:disabled { opacity: .6; cursor: progress; }
+.aoc-binding { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; color: #b8c5d7; }
+.aoc-binding button { flex-shrink: 0; border: 0; background: transparent; color: #8be9fd; padding: 5px 0; }
+.aoc-text-button { border: 0; background: transparent; color: #8be9fd; padding: 5px 0; }
+.aoc-storage { font-size: 12px; margin-top: 8px; }
+.aoc-status { overflow-wrap: anywhere; }
+.aoc-status:not(:empty) { margin-top: 12px; }
+.aoc-pass { color: #50fa7b; }
+.aoc-fail { color: #ff7979; }
+.aoc-actual-label { margin-top: 8px; }
+.aoc-status-output { max-width: 100%; max-height: 180px; overflow: auto; margin-top: 6px; padding: 12px; border-radius: 6px; background: #111827; font: 16px/1.13 'APL', monospace; white-space: pre; overflow-wrap: normal; }
+.aoc-panel[data-language="bqn"] .aoc-status-output { font-family: 'BQN', monospace; }
+.aoc-panel[data-language="uiua"] .aoc-status-output { font-family: 'Uiua', monospace; }
+.aoc-panel[data-language="j"] .aoc-status-output { font-family: 'JetBrains Mono', monospace; }
+.aoc-panel.aoc-minimized:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 20px; padding: 16px 22px; }
+.aoc-minimized .aoc-heading { grid-column: 1 / -1; margin-bottom: 0; }
+.aoc-minimized .aoc-heading strong { font-size: 16px; }
+.aoc-minimized .aoc-setup, .aoc-minimized .aoc-actual-label, .aoc-minimized .aoc-status-output { display: none; }
+.aoc-minimized .aoc-tabs { grid-column: 1; align-self: center; }
+.aoc-minimized .aoc-run-controls { grid-column: 2; grid-row: 2; align-self: center; }
+.aoc-minimized .aoc-status { grid-column: 1 / -1; margin: 0; }
+.aoc-minimized .aoc-status:empty { display: none; }
+.aoc-panel :is(button, input, select, textarea, a):focus-visible { outline: 2px solid #8be9fd; outline-offset: 3px; }
+.aoc-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 800px) {
+    body.aoc-mode { padding: 16px; }
+    .aoc-mode .container { flex-direction: column; gap: 10px; margin-top: 52px; }
+    .aoc-mode .input-container { width: 100%; }
+    .aoc-mode .language-selector { position: static; }
+    .aoc-mode .language-button { min-width: 70px; height: 65px; padding: 0; }
+    .aoc-mode .language-button img { width: 55px; height: 55px; }
+    .aoc-panel { padding: 16px; }
+    .aoc-heading { flex-wrap: wrap; gap: 3px; }
+    .aoc-heading span { font-size: 12px; }
+    .aoc-minimized .aoc-heading { gap: 3px 10px; }
+    .aoc-panel.aoc-minimized { gap: 10px; padding: 14px; }
+    .aoc-heading .aoc-part-controls { flex-basis: 100%; order: 1; }
+    .aoc-minimized .aoc-tabs { gap: 12px; }
+    .aoc-minimized .aoc-primary { padding: 9px 12px; }
+    .aoc-puzzle-controls { gap: 10px; }
+    .aoc-panel a:first-of-type { margin-left: 0; }
+    .aoc-binding { align-items: start; }
+    .aoc-mode .bug-report-container { position: static; align-self: flex-end; margin: 10px 0; }
+    body.aoc-mode { flex-direction: column; }
+}

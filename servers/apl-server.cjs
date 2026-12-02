@@ -304,6 +304,12 @@ const server = http.createServer((req, res) => {
                 const data = JSON.parse(body);
                 const code = data.code || '';
 
+                if (data.input != null && typeof data.input !== 'string') {
+                    res.writeHead(400, { 'Content-Type': 'application/json' });
+                    res.end(JSON.stringify({ success: false, output: 'Puzzle input must be text' }));
+                    return;
+                }
+
                 if (!code) {
                     res.writeHead(400, { 'Content-Type': 'application/json' });
                     res.end(JSON.stringify({ success: false, output: 'No code provided' }));
@@ -318,7 +324,10 @@ const server = http.createServer((req, res) => {
                     return;
                 }
 
-                const result = await executeAPLCode(code);
+                // Keep puzzle data separate from the code field inspected by
+                // the server manager's execution logger.
+                const { prepareAocCode } = await import('../src/aoc-input.js');
+                const result = await executeAPLCode(prepareAocCode('apl', code, data.input));
                 
                 res.writeHead(200, { 'Content-Type': 'application/json' });
                 // Result is either {success, output} object from sandbox or string from direct
