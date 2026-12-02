@@ -54,6 +54,9 @@ this browser.
 Train trees get blinking white, red, and green Christmas lights and swooping gold
 tinsel garlands in Advent of Code mode. Lights stay lit without blinking when
 reduced motion is enabled.
+A faint, symmetric evergreen silhouette aligns its tip and trunk with the top
+train-tree glyph and uses matching branch points throughout.
+The background may extend past the output area without moving or resizing the diagram.
 Evaluating a train tree leaves the previous answer-check status in place.
 
 Solutions receive `input` (the original text) and `lines` (a vector of strings;

@@ -318,6 +318,8 @@ test('AoC train trees have white, red, and green lights and gold garlands withou
     assert.equal(await tree.textContent(), text);
     assert.ok(await tree.locator('.aoc-tree-light').count());
     assert.ok(await tree.locator('.aoc-tree-tinsel').count());
+    assert.equal(await tree.locator('.aoc-tree-backdrop').count(), 1);
+    assert.equal(await tree.locator('.aoc-tree-backdrop').getAttribute('aria-hidden'), 'true');
     const bulb = tree.locator('.aoc-tree-light').first();
     const style = () => bulb.evaluate(el => {
         const after = getComputedStyle(el, '::after');
@@ -339,6 +341,7 @@ test('AoC train trees have white, red, and green lights and gold garlands withou
     await page.keyboard.press('Enter');
     await page.locator('#explainTreeRoot').waitFor();
     assert.equal(await page.locator('.aoc-tree-branch').count(), 0);
+    assert.equal(await page.locator('.aoc-tree-backdrop').count(), 0);
 });
 
 test('BQN, J, and TinyAPL train trees preserve the last answer check after edits', async t => {

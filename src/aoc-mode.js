@@ -346,6 +346,69 @@ function decorateTree(root) {
         if (text) fragment.append(text);
         node.replaceWith(fragment);
     }
+    const backdrop = createTreeBackdrop(rows, connectors);
+    if (backdrop) {
+        root.classList.add('aoc-festive-tree');
+        root.prepend(backdrop);
+    }
+}
+
+// Anchor a symmetric pine on the top node, with identical bough angles.
+function createTreeBackdrop(rows, connectors) {
+    const levels = [];
+    const occupied = [];
+    rows.forEach((chars, row) => {
+        if (!row) return; // Keep the source expression above the silhouette.
+        const columns = chars.flatMap((char, column) => char.trim() ? [column] : []);
+        if (!columns.length) return;
+        const level = { row, left: columns[0], right: columns.at(-1) + 1 };
+        occupied.push(level);
+        if (chars.some(char => connectors.includes(char))) levels.push(level);
+    });
+    if (!levels.length) return null;
+    const top = occupied[0], bottom = occupied.at(-1);
+    const topGlyphs = rows[top.row].flatMap((char, column) =>
+        char.trim() && !'─┌┐└┘┬┴┼├┤╶╴│╷╵'.includes(char) ? [column] : []);
+    const junctions = rows[top.row].flatMap((char, column) => '┬┴┼│'.includes(char) ? [column] : []);
+    const anchors = topGlyphs.length ? topGlyphs : junctions;
+    const axis = anchors.length ? (anchors[0] + anchors.at(-1) + 1) / 2 : (top.left + top.right) / 2;
+    const radius = Math.max(...occupied.flatMap(level => [axis - level.left, level.right - axis])) + .65;
+    const textWidth = Math.max(...rows.map(row => row.length));
+    const tip = { x: axis, y: top.row + .45 };
+    const base = bottom.row + .85;
+    const tierCount = Math.max(2, Math.min(6, levels.length));
+    const stepHeight = (base - tip.y) / tierCount;
+    // A constant flare and horizontal notch give every point the same angle.
+    const flare = radius / (1 + (tierCount - 1) * .68);
+    const notch = flare * .32;
+    const left = [], right = [];
+    for (let index = 0; index < tierCount; index++) {
+        const reach = flare * (1 + index * .68);
+        const y = tip.y + (index + 1) * stepHeight;
+        left.push([tip.x - reach, y]);
+        right.push([tip.x + reach, y]);
+        if (index < tierCount - 1) {
+            left.push([tip.x - reach + notch, y]);
+            right.push([tip.x + reach - notch, y]);
+        }
+    }
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'aoc-tree-backdrop');
+    svg.setAttribute('viewBox', `0 0 ${textWidth} ${rows.length}`);
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    const points = [[tip.x, tip.y], ...left, ...right.reverse()];
+    for (const [className, d] of [
+        ['aoc-tree-trunk', `M${tip.x - .3} ${base}h.6v.32h-.6Z`],
+        ['aoc-tree-foliage', `M${points.map(point => point.join(' ')).join('L')}Z`],
+    ]) {
+        const path = document.createElementNS(svg.namespaceURI, 'path');
+        path.setAttribute('class', className);
+        path.setAttribute('d', d);
+        svg.append(path);
+    }
+    return svg;
 }
 
 function createGarland(columns) {
