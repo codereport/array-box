@@ -4488,7 +4488,12 @@
                 loadingIndicator.classList.remove('show');
                 evaluationInFlight = false;
             }
-            aocMode?.finish(result, aocRevision);
+            const aplTree = evaluationLanguage === 'apl' && (isTrainTree(result.output, 'apl') ||
+                (result.isAplFunction && /[┌┐└┘─│]/.test(result.output)));
+            const jTree = evaluationLanguage === 'j' && isTrainTree(result.output, 'j');
+            aocMode?.finish(result, aocRevision, {
+                isTrainTree: result.success && !!(result.tinyaplFunctionTree || result.isBqnExplain || aplTree || jTree),
+            });
             if (aocMode && aocMode.revision !== aocRevision && aocRevision != null) return;
 
             // Store result for permalinks (use plain text output)
@@ -4533,8 +4538,7 @@
             } else if (result.outputHtml) {
                 output.innerHTML = result.outputHtml;
                 output.style.textAlign = '';
-            } else if (currentLanguage === 'apl' && (isTrainTree(result.output, 'apl') ||
-                (result.isAplFunction && /[┌┐└┘─│]/.test(result.output)))) {
+            } else if (aplTree) {
                 const { html: explainHtml, groups: explainGroups } = renderAplExplainTree(code, result.output);
                 output.innerHTML = `<span style="display:inline-block;text-align:left" id="explainTreeRoot">${explainHtml}</span>`;
                 output.style.textAlign = 'center';
@@ -4544,7 +4548,7 @@
                     explainRoot._combinatorInfo = APL_COMBINATOR_INFO;
                     explainRoot._tooltipLabels = { monad: '⍵', dyad: '⍺⍵' };
                 }
-            } else if (currentLanguage === 'j' && isTrainTree(result.output, 'j')) {
+            } else if (jTree) {
                 const { html: explainHtml, groups: explainGroups } = renderJExplainTree(code, result.output);
                 output.innerHTML = `<span style="display:inline-block;text-align:left" id="explainTreeRoot">${explainHtml}</span>`;
                 output.style.textAlign = 'center';
@@ -4571,6 +4575,7 @@
                 output.appendChild(helpTip);
             }
             output.className = `output show ${langConfig.fontClass} ${result.success ? '' : 'error'}${result.tinyaplFunctionTree ? ' train-tree' : ''}`;
+            aocMode?.decorateTree(output.querySelector('#explainTreeRoot'));
 
             // Dynamically adjust font size first, then calculate width once at final size
             requestAnimationFrame(() => {
@@ -4949,45 +4954,6 @@
                 return;
             }
 
-        });
-
-        codeInput.addEventListener('wheel', (e) => {
-            if (codeHistory.length === 0) return;
-            e.preventDefault();
-
-            if (e.deltaY < 0) {
-                // Scroll up - go to previous (older) history entry
-                if (historyIndex === -1) {
-                    currentUnsavedCode = getInputText();
-                    historyIndex = codeHistory.length;
-
-                    if (codeHistory[codeHistory.length - 1] === currentUnsavedCode.trim()) {
-                        historyIndex--;
-                    }
-                }
-
-                if (historyIndex > 0) {
-                    historyIndex--;
-                    setInputText(codeHistory[historyIndex]);
-                    editorFeatures.handleAutoExpand();
-                    hideOutput();
-                }
-            } else {
-                // Scroll down - go to next (newer) history entry
-                if (historyIndex === -1) return;
-
-                historyIndex++;
-
-                if (historyIndex >= codeHistory.length) {
-                    historyIndex = -1;
-                    setInputText(currentUnsavedCode);
-                    currentUnsavedCode = '';
-                } else {
-                    setInputText(codeHistory[historyIndex]);
-                }
-                editorFeatures.handleAutoExpand();
-                hideOutput();
-            }
         });
 
         // Track IME/Compose key composition state to avoid disrupting input

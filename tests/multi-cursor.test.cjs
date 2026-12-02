@@ -219,7 +219,7 @@ test('multi-cursor newlines, deletion undo, and merged selections preserve text'
     await expectText(page, 'Xef'); // Intersecting selections replace their union once.
 });
 
-test('input history uses Alt+arrows and leaves unsaved code intact', async t => {
+test('input history uses Alt+arrows, ignores scrolling, and leaves unsaved code intact', async t => {
     const page = await openEditor(t);
     await page.route('**/eval', route => route.fulfill({ json: { success: true, output: '1' } }));
     await setCode(page, '1+1', 3);
@@ -229,9 +229,21 @@ test('input history uses Alt+arrows and leaves unsaved code intact', async t => 
     await page.keyboard.press('Control+Shift+ArrowDown');
     await page.keyboard.type('X');
     await expectText(page, 'drXaft\ndrXaft');
+    async function scroll(deltaY, expected) {
+        const prevented = await page.locator('#codeInput').evaluate((input, deltaY) => {
+            const event = new WheelEvent('wheel', { deltaY, bubbles: true, cancelable: true });
+            input.dispatchEvent(event);
+            return event.defaultPrevented;
+        }, deltaY);
+        assert.equal(prevented, false, 'the editor permits normal scrolling');
+        await expectText(page, expected);
+    }
+    await scroll(-120, 'drXaft\ndrXaft');
+    await scroll(120, 'drXaft\ndrXaft');
     await page.keyboard.press('Alt+ArrowUp');
     await expectText(page, '1+1');
     assert.equal(await page.locator('.multi-cursor-caret').count(), 0);
+    await scroll(120, '1+1');
     await page.keyboard.press('Alt+ArrowDown');
     await expectText(page, 'drXaft\ndrXaft');
 });

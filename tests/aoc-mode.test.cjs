@@ -14,12 +14,15 @@ let browser;
 before(async () => { browser = await chromium.launch(); });
 after(async () => { await browser?.close(); });
 
-async function openEditor(t, language = 'bqn', allRuntimes = false) {
+async function openEditor(t, language = 'bqn', allRuntimes = false, savedState) {
     const page = await browser.newPage();
     page.setDefaultTimeout(15000);
     await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {
         value: { writeText: async () => {} }, configurable: true,
     }));
+    if (savedState) await page.addInitScript(saved => {
+        if (!localStorage.getItem('arraybox.aoc.v1')) localStorage.setItem('arraybox.aoc.v1', JSON.stringify(saved));
+    }, savedState);
     t.after(() => page.close());
     const requests = [];
     await page.route('**/*', async route => {
@@ -182,7 +185,7 @@ test('minimized AoC keeps evaluation controls, saves its state, and restores inp
     assert.equal(await page.locator('#aocExpected1').inputValue(), '3');
 });
 
-test('part toggles keep both expected answers editable while minimized and select the correct solution', async t => {
+test('part toggles share solution code while keeping independent expected answers and saved puzzle state', async t => {
     const { page } = await openEditor(t);
     await page.locator('#aocData').fill('one\n\nthree\n');
     await page.locator('#aocExpected1').fill('3');
@@ -200,9 +203,10 @@ test('part toggles keep both expected answers editable while minimized and selec
     assert.equal(await run(page), '30');
     assert.match(await page.locator('#aocStatus').textContent(), /matches/);
     await page.locator('#aocPart1').click();
-    assert.equal(await page.locator('#codeInput').textContent(), '≠lines');
+    assert.equal(await page.locator('#codeInput').textContent(), '10×≠lines');
+    await page.locator('#aocExpected1').fill('30');
     await page.locator('#aocExpected2').fill('40');
-    assert.equal(await run(page), '3');
+    assert.equal(await run(page), '30');
     assert.match(await page.locator('#aocStatus').textContent(), /matches/);
     await page.locator('#aocPart2').click();
     assert.equal(await page.locator('#codeInput').textContent(), '10×≠lines');
@@ -215,15 +219,211 @@ test('part toggles keep both expected answers editable while minimized and selec
     await page.waitForFunction(() => document.querySelector('#codeInput').textContent === '10×≠lines');
     assert.equal(await page.locator('#aocData').isVisible(), false);
     assert.equal(await page.locator('#aocPart2').getAttribute('aria-pressed'), 'true');
-    assert.equal(await page.locator('#aocExpected1').inputValue(), '3');
+    assert.equal(await page.locator('#aocExpected1').inputValue(), '30');
     assert.equal(await page.locator('#aocExpected2').inputValue(), '40');
     await page.locator('#aocMinimize').click();
     await page.locator('#aocDay').selectOption('2');
+    assert.equal(await page.locator('#codeInput').textContent(), '≠lines');
     assert.equal(await page.locator('#aocExpected1').inputValue(), '');
     assert.equal(await page.locator('#aocExpected2').inputValue(), '');
     await page.locator('#aocDay').selectOption('1');
-    assert.equal(await page.locator('#aocExpected1').inputValue(), '3');
+    assert.equal(await page.locator('#codeInput').textContent(), '10×≠lines');
+    assert.equal(await page.locator('#aocExpected1').inputValue(), '30');
     assert.equal(await page.locator('#aocExpected2').inputValue(), '40');
+});
+
+test('Ctrl+Left/Right selects AoC parts without moving the editor selection or changing datasets', async t => {
+    const { page } = await openEditor(t);
+    await page.locator('#codeInput').fill('1 + 2');
+    await page.evaluate(() => getSelection().selectAllChildren(document.getElementById('codeInput')));
+    await page.keyboard.press('Control+ArrowRight');
+    assert.equal(await page.locator('#aocPart2').getAttribute('aria-pressed'), 'true');
+    assert.match(await page.locator('#aocPuzzleLink').getAttribute('href'), /#part2$/);
+    assert.equal(await page.evaluate(() => getSelection().toString()), '1 + 2');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'codeInput');
+    await page.keyboard.press('Control+ArrowRight');
+    assert.equal(await page.locator('#aocPart2').getAttribute('aria-pressed'), 'true');
+    await page.keyboard.press('Control+ArrowLeft');
+    assert.equal(await page.locator('#aocPart1').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#codeInput').textContent(), '1 + 2');
+    assert.equal(await page.evaluate(() => getSelection().toString()), '1 + 2');
+    await page.locator('#aocMinimize').click();
+    await page.locator('#aocExampleTab').focus();
+    await page.keyboard.press('Control+ArrowRight');
+    assert.equal(await page.locator('#aocPart2').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#aocExampleTab').getAttribute('aria-selected'), 'true');
+    await page.locator('#aocExpected2').focus();
+    await page.keyboard.press('Control+ArrowLeft');
+    assert.equal(await page.locator('#aocPart1').getAttribute('aria-pressed'), 'true');
+    const ignored = await page.evaluate(() => [
+        { shiftKey: true }, { altKey: true }, { metaKey: true }, { isComposing: true }, { keyCode: 229 },
+    ].map(modifiers => {
+        const event = new KeyboardEvent('keydown', {
+            key: 'ArrowRight', ctrlKey: true, bubbles: true, cancelable: true, ...modifiers,
+        });
+        document.getElementById('codeInput').dispatchEvent(event);
+        return event.defaultPrevented;
+    }));
+    assert.deepEqual(ignored, [false, false, false, false, false]);
+    assert.equal(await page.locator('#aocPart1').getAttribute('aria-pressed'), 'true');
+    await page.keyboard.press('Control+Shift+a');
+    assert.equal(await page.evaluate(() => {
+        const event = new KeyboardEvent('keydown', { key: 'ArrowRight', ctrlKey: true, bubbles: true, cancelable: true });
+        document.getElementById('codeInput').dispatchEvent(event);
+        return event.defaultPrevented;
+    }), false, 'ordinary Ctrl+word navigation remains available outside AoC');
+});
+
+test('legacy per-part code migrates to a shared solution while retaining both original versions', async t => {
+    const { page } = await openEditor(t, 'bqn', false, {
+        enabled: true, year: 2025, day: 1, part: '2', puzzles: {
+            '2025/1': { code: { '1:bqn': '1+2', '2:bqn': '3+4', '1:apl': '1+20' } },
+            '2025/2': { code: { '1:bqn': '7+8' } },
+            '2025/3': { code: { '2:bqn': '' } },
+            '2025/4': { code: { bqn: '9+10', '2:bqn': '0' } },
+        },
+    });
+    assert.equal(await page.locator('#codeInput').textContent(), '3+4');
+    await page.locator('#aocPart1').click();
+    assert.equal(await page.locator('#codeInput').textContent(), '3+4');
+    await page.locator('#codeInput').fill('5+6');
+    await page.locator('#aocPart2').click();
+    assert.equal(await page.locator('#codeInput').textContent(), '5+6');
+    await page.locator('#languageButton').click();
+    await page.locator('.dropdown-item[data-lang="apl"]').click();
+    assert.equal(await page.locator('#codeInput').textContent(), '1+20');
+    await page.locator('#languageButton').click();
+    await page.locator('.dropdown-item[data-lang="bqn"]').click();
+    assert.equal(await page.locator('#codeInput').textContent(), '5+6');
+    await page.locator('#aocDay').selectOption('2');
+    assert.equal(await page.locator('#codeInput').textContent(), '7+8');
+    await page.locator('#aocDay').selectOption('3');
+    assert.equal(await page.locator('#codeInput').textContent(), '');
+    await page.locator('#aocDay').selectOption('4');
+    assert.equal(await page.locator('#codeInput').textContent(), '9+10');
+    await page.locator('#aocDay').selectOption('1');
+    await page.reload();
+    await page.waitForFunction(() => document.getElementById('codeInput').textContent === '5+6');
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('arraybox.aoc.v1')).puzzles['2025/1'].code), {
+        bqn: '5+6', apl: '1+20', '1:bqn': '1+2', '2:bqn': '3+4', '1:apl': '1+20',
+    });
+});
+
+test('AoC train trees have white, red, and green lights and gold garlands without changing text or hover behavior', async t => {
+    const { page } = await openEditor(t);
+    await page.locator('#codeInput').fill('+´÷≠');
+    const text = await run(page);
+    assert.equal(await page.locator('#aocStatus').textContent(), '', 'a train tree does not create an answer check');
+    const tree = page.locator('#explainTreeRoot');
+    assert.equal(await tree.textContent(), text);
+    assert.ok(await tree.locator('.aoc-tree-light').count());
+    assert.ok(await tree.locator('.aoc-tree-tinsel').count());
+    const bulb = tree.locator('.aoc-tree-light').first();
+    const style = () => bulb.evaluate(el => {
+        const after = getComputedStyle(el, '::after');
+        return { animation: after.animationName, background: after.backgroundColor, events: after.pointerEvents };
+    });
+    const colors = await tree.locator('.aoc-tree-light').evaluateAll(lights =>
+        [...new Set(lights.map(el => getComputedStyle(el, '::after').backgroundColor))]);
+    assert.deepEqual(colors.sort(), ['rgb(255, 255, 255)', 'rgb(255, 77, 90)', 'rgb(80, 224, 128)'].sort());
+    assert.equal((await style()).animation, 'aoc-light-twinkle');
+    assert.equal((await style()).events, 'none');
+    const source = tree.locator('.explain-source-char[data-groups]').first();
+    await source.hover();
+    await page.locator('#explainTooltip.show').waitFor();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    assert.equal((await style()).animation, 'none');
+    assert.equal(await tree.textContent(), text);
+    await page.keyboard.press('Control+Shift+a');
+    await page.locator('#codeInput').fill('+´÷≠');
+    await page.keyboard.press('Enter');
+    await page.locator('#explainTreeRoot').waitFor();
+    assert.equal(await page.locator('.aoc-tree-branch').count(), 0);
+});
+
+test('BQN, J, and TinyAPL train trees preserve the last answer check after edits', async t => {
+    for (const [language, starter, train] of [
+        ['bqn', '≠lines', '+´÷≠'],
+        ['j', '#lines', '(+/ % #)'],
+        ['tinyapl', '≢lines', '⦅+/÷≠⦆'],
+    ]) await t.test(language, async t => {
+        const { page } = await openEditor(t, language);
+        const status = page.locator('#aocStatus');
+        await page.locator('#aocData').fill('one\n\nthree\n');
+        await page.locator('#aocExpected1').fill('3');
+        assert.equal(await run(page), '3');
+        const passing = await status.innerHTML();
+        await page.locator('#codeInput').fill(train);
+        await run(page);
+        await page.locator('#explainTreeRoot').waitFor();
+        assert.equal(await status.innerHTML(), passing);
+        assert.equal(await status.getAttribute('class'), 'aoc-status aoc-pass');
+
+        await page.locator('#aocExpected1').fill('4');
+        await page.locator('#codeInput').fill(starter);
+        await run(page);
+        const failing = await status.innerHTML();
+        assert.match(await status.textContent(), /Expected 4/);
+        await page.locator('#codeInput').fill(train);
+        for (let repeat = 0; repeat < 2; repeat++) {
+            await run(page);
+            await page.locator('#explainTreeRoot').waitFor();
+            assert.equal(await status.innerHTML(), failing);
+            assert.equal(await status.getAttribute('class'), 'aoc-status aoc-fail');
+            assert.equal(await page.locator('.aoc-status-output').textContent(), '3');
+        }
+        await page.locator('#aocData').fill('new input');
+        await run(page);
+        assert.equal(await status.textContent(), '', 'a check for different input is not restored');
+        await page.locator('#codeInput').fill(starter);
+        assert.equal(await run(page), '1');
+        assert.match(await status.textContent(), /Expected 4/);
+    });
+});
+
+test('evaluating a selected BQN train leaves the existing answer-check status intact', async t => {
+    const { page } = await openEditor(t);
+    await page.locator('#aocExpected1').fill('3');
+    await page.locator('#codeInput').fill('(+´÷≠)⟨1,2,6⟩');
+    assert.equal(await run(page), '3');
+    const passing = await page.locator('#aocStatus').innerHTML();
+    await page.locator('#codeInput').focus();
+    await page.keyboard.press('Home');
+    await page.keyboard.press('ArrowRight');
+    for (let index = 0; index < 4; index++) await page.keyboard.press('Shift+ArrowRight');
+    assert.equal(await page.evaluate(() => getSelection().toString()), '+´÷≠');
+    await page.keyboard.press('Shift+Enter');
+    await page.locator('#explainTreeRoot').waitFor();
+    assert.equal(await page.locator('#aocStatus').innerHTML(), passing);
+    assert.equal(await page.locator('#codeInput').textContent(), '(+´÷≠)⟨1,2,6⟩');
+});
+
+test('APL fork and metadata-based trees preserve checks while boxed answers are still checked', async t => {
+    const { page } = await openEditor(t);
+    await page.route('**/eval', route => {
+        const { code } = route.request().postDataJSON();
+        const results = {
+            '≢lines': { output: '3' },
+            '(+/÷≢)': { output: '┌─┼─┐\n/ ÷ ≢\n│\n+' },
+            '+⍨': { output: ' ⍨\n┌─┘\n+', isAplFunction: true },
+            "⊂'3'": { output: '┌─┐\n│3│\n└─┘' },
+        };
+        return route.fulfill({ json: { success: true, ...results[code] } });
+    });
+    await page.locator('#languageButton').click();
+    await page.locator('.dropdown-item[data-lang="apl"]').click();
+    await page.locator('#aocExpected1').fill('3');
+    assert.equal(await run(page), '3');
+    const passing = await page.locator('#aocStatus').innerHTML();
+    for (const code of ['(+/÷≢)', '+⍨']) {
+        await page.locator('#codeInput').fill(code);
+        await run(page);
+        await page.locator('#explainTreeRoot').waitFor();
+        assert.equal(await page.locator('#aocStatus').innerHTML(), passing);
+    }
+    await page.locator('#codeInput').fill("⊂'3'");
+    await run(page);
+    assert.match(await page.locator('#aocStatus').textContent(), /Expected 3; result did not match/);
 });
 
 test('mismatch output preserves boxed-array layout and scrolls within its panel', async t => {

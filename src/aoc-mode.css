@@ -57,6 +57,31 @@
 .aoc-minimized .aoc-status:empty { display: none; }
 .aoc-panel :is(button, input, select, textarea, a):focus-visible { outline: 2px solid #8be9fd; outline-offset: 3px; }
 .aoc-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.aoc-mode .aoc-tree-branch { position: relative; }
+.aoc-mode .aoc-tree-branch::before, .aoc-mode .aoc-tree-branch::after { content: ''; position: absolute; pointer-events: none; }
+.aoc-mode .aoc-tree-light::before { left: calc(50% - .035em); top: .39em; width: .07em; height: .14em; background: #829d85; border-radius: .025em; }
+.aoc-mode .aoc-tree-light::after {
+    left: calc(50% - .09em); top: .51em; width: .18em; height: .25em;
+    border-radius: 45% 45% 55% 55%; background: var(--aoc-light);
+    box-shadow: 0 0 .14em var(--aoc-light), 0 0 .36em var(--aoc-light);
+    animation: aoc-light-twinkle 2.6s ease-in-out var(--aoc-delay) infinite;
+}
+.aoc-mode .aoc-tree-tinsel {
+    position: absolute; left: 50%; top: .5em; height: .75em;
+    overflow: visible; pointer-events: none; fill: none; stroke-linecap: round;
+    filter: drop-shadow(0 0 .025em #e5b62d80);
+}
+.aoc-mode .aoc-tinsel-cord { stroke: #c99519; stroke-width: 2; }
+.aoc-mode .aoc-tinsel-fringe { stroke: #edbd32; stroke-width: 1.6; }
+.aoc-mode .aoc-tinsel-sparkle { stroke: #ffe991; stroke-width: 1.2; }
+@keyframes aoc-light-twinkle {
+    0%, 18%, 100% { opacity: 1; }
+    42%, 64% { opacity: .28; box-shadow: 0 0 .05em var(--aoc-light); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .aoc-mode .aoc-tree-light::after { animation: none; }
+}
 @media (max-width: 800px) {
     body.aoc-mode { padding: 16px; }
     .aoc-mode .container { flex-direction: column; gap: 10px; margin-top: 52px; }

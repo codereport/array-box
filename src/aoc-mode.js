@@ -26,6 +26,7 @@ export function installAocMode({ host, getCode, setCode, getLanguage, run, onCha
     let restored = false;
     let revision = 0;
     let saveTimer;
+    let lastCheck;
     const panel = document.createElement('section');
     panel.id = 'aocPanel';
     panel.className = 'aoc-panel';
@@ -35,11 +36,11 @@ export function installAocMode({ host, getCode, setCode, getLanguage, run, onCha
             <strong>Advent of Code</strong><span id="aocPuzzleSummary"></span>
             <div class="aoc-part-controls" role="group" aria-label="Puzzle part and expected example answers">
                 <div class="aoc-part-option">
-                    <button id="aocPart1" class="aoc-part-button" data-part="1" aria-label="Part 1" aria-pressed="true">P1</button>
+                    <button id="aocPart1" class="aoc-part-button" data-part="1" aria-label="Part 1" aria-pressed="true" aria-keyshortcuts="Control+ArrowLeft" title="Part 1 (Ctrl+Left)">P1</button>
                     <input id="aocExpected1" class="aoc-expected" data-expected-part="1" type="text" aria-label="Part 1 expected example answer" title="Part 1 expected example answer" placeholder="Answer" autocomplete="off">
                 </div>
                 <div class="aoc-part-option">
-                    <button id="aocPart2" class="aoc-part-button" data-part="2" aria-label="Part 2" aria-pressed="false">P2</button>
+                    <button id="aocPart2" class="aoc-part-button" data-part="2" aria-label="Part 2" aria-pressed="false" aria-keyshortcuts="Control+ArrowRight" title="Part 2 (Ctrl+Right)">P2</button>
                     <input id="aocExpected2" class="aoc-expected" data-expected-part="2" type="text" aria-label="Part 2 expected example answer" title="Part 2 expected example answer" placeholder="Answer" autocomplete="off">
                 </div>
             </div>
@@ -83,17 +84,17 @@ export function installAocMode({ host, getCode, setCode, getLanguage, run, onCha
         value.code ||= {};
         return value;
     }
-    const codeKey = () => `${state.part}:${getLanguage()}`;
     function save() {
         clearTimeout(saveTimer);
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
         catch { $('aocStorage').textContent = 'Browser storage is unavailable or full. Keep a copy before closing this tab.'; }
     }
     function rememberCode() {
-        if (state.enabled && restored) puzzle().code[codeKey()] = getCode();
+        if (state.enabled && restored) puzzle().code[getLanguage()] = getCode();
     }
     function invalidate() {
         revision++;
+        lastCheck = undefined;
         status.textContent = '';
         status.className = 'aoc-status';
         onChange();
@@ -133,7 +134,18 @@ export function installAocMode({ host, getCode, setCode, getLanguage, run, onCha
         updateSize();
     }
     function loadCode() {
-        setCode(puzzle().code[codeKey()] ?? aocNames(getLanguage()).starter);
+        const code = puzzle().code;
+        const language = getLanguage();
+        // Migrate the selected legacy solution first, retaining both originals.
+        code[language] ??= code[`${state.part}:${language}`] ??
+            code[`${state.part === '1' ? '2' : '1'}:${language}`] ?? aocNames(language).starter;
+        setCode(code[language]);
+    }
+    function selectPart(part) {
+        if (state.part === part) return;
+        rememberCode();
+        state.part = part;
+        invalidate(); render(); save();
     }
     function toggle() {
         rememberCode();
@@ -155,13 +167,16 @@ export function installAocMode({ host, getCode, setCode, getLanguage, run, onCha
         });
     }
     panel.querySelectorAll('[data-part]').forEach(button => {
-        button.addEventListener('click', () => {
-            if (state.part === button.dataset.part) return;
-            rememberCode();
-            state.part = button.dataset.part;
-            loadCode(); invalidate(); render(); save();
-        });
+        button.addEventListener('click', () => selectPart(button.dataset.part));
     });
+    document.addEventListener('keydown', event => {
+        if (!state.enabled || event.isComposing || event.keyCode === 229 || !event.ctrlKey ||
+            event.shiftKey || event.altKey || event.metaKey ||
+            !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        selectPart(event.key === 'ArrowLeft' ? '1' : '2');
+    }, true);
     panel.querySelectorAll('[data-dataset]').forEach(tab => {
         tab.addEventListener('click', () => {
             state.dataset = tab.dataset.dataset;
@@ -182,7 +197,10 @@ export function installAocMode({ host, getCode, setCode, getLanguage, run, onCha
     for (const [part, input] of Object.entries(expected)) {
         input.addEventListener('input', () => {
             puzzle().expected[part] = input.value;
-            if (state.part === part && state.dataset === 'example') status.textContent = '';
+            if (state.part === part && state.dataset === 'example') {
+                lastCheck = undefined;
+                status.textContent = '';
+            }
             clearTimeout(saveTimer); saveTimer = setTimeout(save, 250);
         });
     }
@@ -211,6 +229,7 @@ export function installAocMode({ host, getCode, setCode, getLanguage, run, onCha
     render();
     return {
         toggle,
+        decorateTree(root) { if (state.enabled && root) decorateTree(root); },
         get enabled() { return state.enabled; },
         get input() { return state.enabled ? data.value : undefined; },
         get revision() { return revision; },
@@ -234,10 +253,15 @@ export function installAocMode({ host, getCode, setCode, getLanguage, run, onCha
             rememberCode(); save();
             return revision;
         },
-        finish(result, version) {
+        finish(result, version, { isTrainTree = false } = {}) {
             busy = false;
             $('aocRun').disabled = false;
             if (!state.enabled || version !== revision) return;
+            if (isTrainTree) {
+                status.className = lastCheck?.className || 'aoc-status';
+                status.replaceChildren(...(lastCheck?.nodes || []));
+                return;
+            }
             const answer = state.dataset === 'example' ? expected[state.part].value.trim() : '';
             const actual = (result.output || '').trim();
             const matches = result.success && (!answer || actual === answer);
@@ -256,6 +280,104 @@ export function installAocMode({ host, getCode, setCode, getLanguage, run, onCha
                 value.textContent = result.output || '(empty output)';
                 status.append(summary, label, value);
             }
+            lastCheck = { className: status.className, nodes: [...status.childNodes] };
         },
     };
+}
+
+// Wrap connector characters without changing the tree's text or column widths.
+// Gold garlands drape between junctions, with extra ties along longer branches.
+function decorateTree(root) {
+    if (root.querySelector('.aoc-tree-branch')) return;
+    const rows = root.textContent.split('\n').map(row => [...row]);
+    const connectors = '─┌┐└┘┬┴┼├┤╶╴';
+    const garlands = new Map();
+    rows.forEach((chars, row) => {
+        if (!row) return;
+        let start = null;
+        for (let column = 0; column <= chars.length; column++) {
+            if (column < chars.length && connectors.includes(chars[column])) {
+                start ??= column;
+                continue;
+            }
+            if (start == null) continue;
+            const ties = [start];
+            for (let tie = start + 1; tie < column - 1; tie++) {
+                if ('┬┴┼├┤'.includes(chars[tie])) ties.push(tie);
+            }
+            ties.push(column - 1);
+            for (let tie = 1; tie < ties.length; tie++) {
+                const width = ties[tie] - ties[tie - 1];
+                const count = Math.max(1, Math.round(width / 3));
+                for (let scallop = 0; scallop < count; scallop++) {
+                    const left = ties[tie - 1] + Math.round(width * scallop / count);
+                    const right = ties[tie - 1] + Math.round(width * (scallop + 1) / count);
+                    if (right > left) garlands.set(`${row}:${left}`, right - left);
+                }
+            }
+            start = null;
+        }
+    });
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    let row = 0, column = 0, ornament = 0;
+    const colors = ['#ffffff', '#ff4d5a', '#50e080'];
+    for (const node of nodes) {
+        const fragment = document.createDocumentFragment();
+        let text = '';
+        for (const char of node.textContent) {
+            if (row > 0 && connectors.includes(char)) {
+                if (text) fragment.append(text);
+                text = '';
+                const branch = document.createElement('span');
+                branch.className = 'aoc-tree-branch aoc-tree-light';
+                branch.style.setProperty('--aoc-light', colors[ornament % colors.length]);
+                branch.style.setProperty('--aoc-delay', `${-(ornament % 7) * 0.37}s`);
+                branch.textContent = char;
+                const width = garlands.get(`${row}:${column}`);
+                if (width) branch.append(createGarland(width));
+                fragment.append(branch);
+                ornament++;
+            } else text += char;
+            if (char === '\n') { row++; column = 0; }
+            else column++;
+        }
+        if (text) fragment.append(text);
+        node.replaceWith(fragment);
+    }
+}
+
+function createGarland(columns) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const width = columns * 60;
+    svg.setAttribute('class', 'aoc-tree-tinsel');
+    svg.setAttribute('viewBox', `0 0 ${width} 75`);
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    svg.style.width = `${columns}ch`;
+    const fringe = [], sparkle = [];
+    const samples = Math.ceil(width / 2);
+    for (let index = 0; index <= samples; index++) {
+        const t = index / samples;
+        const x = width * t, y = 3 + 212 * t * (1 - t);
+        const slope = 212 * (1 - 2 * t);
+        const length = Math.hypot(width, slope);
+        const reach = 3.5 + (index * 7 % 11) / 2;
+        const dx = -slope / length * reach, dy = width / length * reach;
+        const segment = `M${(x - dx).toFixed(2)} ${(y - dy).toFixed(2)}l${(2 * dx).toFixed(2)} ${(2 * dy).toFixed(2)}`;
+        (index % 3 ? fringe : sparkle).push(segment);
+    }
+    for (const [className, d] of [
+        ['aoc-tinsel-cord', `M0 3Q${width / 2} 109 ${width} 3`],
+        ['aoc-tinsel-fringe', fringe.join('')],
+        ['aoc-tinsel-sparkle', sparkle.join('')],
+    ]) {
+        const path = document.createElementNS(svg.namespaceURI, 'path');
+        path.setAttribute('class', className);
+        path.setAttribute('d', d);
+        svg.append(path);
+    }
+    return svg;
 }
