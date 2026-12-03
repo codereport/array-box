@@ -142,8 +142,12 @@ P2`;
             .then(chars => chars.join('')), "'roygbv''rvbgyo'");
         const strings = tree.locator('.syntax-string:not(.explain-source-char)');
         assert.deepEqual((await strings.allTextContents()).sort(), ["'roygbv'", "'rvbgyo'"].sort());
-        assert.ok(await strings.evaluateAll(elements => elements.every(element =>
-            getComputedStyle(element).color === getComputedStyle(document.querySelector('#codeInput .syntax-string')).color)));
+        // Evaluation can finish before the debounced editor highlighter. Wait
+        // for its reference token before comparing the tree's string colors.
+        const stringColor = await page.locator('#codeInput .syntax-string').first()
+            .evaluate(element => getComputedStyle(element).color);
+        assert.ok(await strings.evaluateAll((elements, color) => elements.every(element =>
+            getComputedStyle(element).color === color), stringColor));
         if (aoc) assert.ok(await tree.locator('.aoc-tree-light').count() > 0);
     }
 });
