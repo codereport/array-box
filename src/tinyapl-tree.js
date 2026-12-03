@@ -1,5 +1,5 @@
 import { syntaxRules, getSyntaxClass } from './syntax.js';
-import { layoutFunctionTree, renderFunctionExplainTree } from './explain-tree.js';
+import { layoutFunctionTree, renderFunctionExplainTree } from './explain-tree.js?v=2';
 
 export const TINYAPL_COMBINATOR_INFO = {
     fork: {
@@ -336,7 +336,10 @@ export function renderTinyaplExplainTree(tree) {
     const newline = rendered.html.indexOf('\n');
     // Center the source and diagram independently, including half-column gaps
     // when their widths differ by an odd number of monospace characters.
+    // Keep the grid wrapper with its children so cached older renderers can
+    // still return their flat source spans without stacking each glyph.
     return { ...rendered, html:
+        '<span class="explain-function-tree">' +
         `<span class="explain-tree-source">${rendered.html.slice(0, newline).trimStart()}</span>\n` +
-        `<span class="explain-tree-diagram">${rendered.html.slice(newline + 1)}</span>` };
+        `<span class="explain-tree-diagram">${rendered.html.slice(newline + 1)}</span></span>` };
 }

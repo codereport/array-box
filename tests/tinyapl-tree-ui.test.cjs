@@ -31,7 +31,7 @@ export async function runCode(ctx, code) {
 export async function show(value) { return value.shown ?? value.repr; }
 `;
 
-async function openEditor(t) {
+async function openEditor(t, { cachedTreeRenderer = false } = {}) {
     const page = await browser.newPage();
     page.setDefaultTimeout(5000);
     t.after(() => page.close());
@@ -40,6 +40,16 @@ async function openEditor(t) {
         if (url.origin !== ORIGIN) return route.abort();
         if (url.pathname === '/wasm/tinyapl/tinyapl.js') {
             return route.fulfill({ contentType: 'text/javascript', body: INTERPRETER });
+        }
+        if (cachedTreeRenderer && url.pathname === '/src/tinyapl-tree.js' && url.search !== '?current') {
+            // Simulate an older formatter cached independently of index.html.
+            return route.fulfill({ contentType: 'text/javascript', body: `
+                export { formatTinyaplFunctionTree, TINYAPL_COMBINATOR_INFO } from './tinyapl-tree.js?current';
+                import { renderFunctionExplainTree } from './explain-tree.js';
+                export function renderTinyaplExplainTree(tree) {
+                    return renderFunctionExplainTree(tree.source, tree.text, tree.groups, 'tinyapl', tree.classes);
+                }
+            ` });
         }
         if (url.pathname.startsWith('/wasm/')) return route.abort();
         const file = url.pathname === '/' ? '/index.html' : url.pathname;
@@ -90,6 +100,21 @@ test('TinyAPL function assignments and names render trees with hover explanation
     assert.ok((await page.locator('#explainTooltipPattern').textContent()).includes('x ⦅F⋄G⋄H⦆ y'));
     await evaluate(page, 'Ms');
     assert.ok((await page.locator('#explainTreeRoot').textContent()).includes('┌─┼─┐'));
+});
+
+test('TinyAPL source stays horizontal with current and older cached renderers', async t => {
+    for (const cachedTreeRenderer of [false, true]) await t.test(cachedTreeRenderer ? 'cached' : 'current', async t => {
+        const page = await openEditor(t, { cachedTreeRenderer });
+        await evaluate(page, 'Ms');
+        await page.evaluate(() => document.fonts.ready);
+        const tops = await page.locator('#explainTreeRoot .explain-source-char').evaluateAll(chars =>
+            chars.map(char => char.getBoundingClientRect().top));
+        assert.ok(tops.length > 1);
+        assert.ok(Math.max(...tops) - Math.min(...tops) < 1, 'source glyphs share one line');
+        await page.locator('#explainTreeRoot [data-col="5"]').hover();
+        await page.locator('#explainTooltip.show').waitFor();
+        assert.equal(await page.locator('#explainTooltipName').textContent(), '3-train (fork)');
+    });
 });
 
 test('TinyAPL function trees preserve stdout and leave text, arrays, and unsupported values alone', async t => {

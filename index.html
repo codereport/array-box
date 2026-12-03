@@ -1890,7 +1890,7 @@
 
     <!-- TinyAPL WASM Loader -->
     <script type="module">
-        import { formatTinyaplFunctionTree } from './src/tinyapl-tree.js';
+        import { formatTinyaplFunctionTree } from './src/tinyapl-tree.js?v=2';
         import { prepareTinyaplCode } from './src/tinyapl-runner.js';
 
         // Load TinyAPL WASM module from local files
@@ -2463,9 +2463,9 @@
         import { syntaxRules, highlightCode, escapeHtml, getSyntaxClass, isTrainTree, highlightTrainTreeGlyphs } from './src/syntax.js';
         import { renderBqnExplainTree, BQN_COMBINATOR_INFO,
                   renderAplExplainTree, APL_COMBINATOR_INFO,
-                  renderJExplainTree, J_COMBINATOR_INFO } from './src/explain-tree.js';
+                  renderJExplainTree, J_COMBINATOR_INFO } from './src/explain-tree.js?v=2';
         import { mountTinyaplEvaluation } from './src/tinyapl-evaluation.js';
-        import { renderTinyaplExplainTree, TINYAPL_COMBINATOR_INFO } from './src/tinyapl-tree.js';
+        import { renderTinyaplExplainTree, TINYAPL_COMBINATOR_INFO } from './src/tinyapl-tree.js?v=2';
         import { ArrayKeyboard, uiuaGlyphNames, bqnGlyphNames, aplGlyphNames, kapGlyphNames, jGlyphNames, tinyaplGlyphNames, bqnGlyphDocs, uiuaGlyphDocs, jGlyphDocs, kapGlyphDocs, aplGlyphDocs, tinyaplGlyphDocs } from './src/keyboard.js';
         import { createEditorFeaturesManager, toggleComment, commentTokens, autoExpandWidthForCodeAndResult, calculateContentWidth } from './src/editor-features.js';
         import { createMultiCursorEditor } from './src/multi-cursor.js';
@@ -2474,7 +2474,7 @@
         import { primitiveMap, compareLanguages, lookupPrimitive, parsePrimitives, getPrimitiveName, getEquivalent, hasValence, isScalar, getAvailableRanks, getDefaultRank } from './src/primitive-compare.js';
         import { installMatrixRain } from './src/matrix-rain.js';
         import { prepareAocCode } from './src/aoc-input.js';
-        import { installAocMode } from './src/aoc-mode.js';
+        import { installAocMode } from './src/aoc-mode.js?v=2';
 
         // Glyph documentation by language
         const glyphDocsByLanguage = {
@@ -4534,7 +4534,7 @@
                     });
                 } else {
                     const { html, groups } = renderTinyaplExplainTree(tree);
-                    output.innerHTML = stdoutHtml + `<span class="explain-function-tree" id="explainTreeRoot">${html}</span>`;
+                    output.innerHTML = stdoutHtml + `<span style="display:inline-block;text-align:left" id="explainTreeRoot">${html}</span>`;
                     output.style.textAlign = 'center';
                     const explainRoot = document.getElementById('explainTreeRoot');
                     explainRoot._explainGroups = groups;
