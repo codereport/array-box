@@ -29,7 +29,8 @@ A code editor and runner for array programming languages: **BQN**, **APL**, **J*
 - Copy code as vertical image to clipboard
 - Inline documentation tooltips for glyphs
 - Interactive function trees for TinyAPL trains and derived functions, including
-  named function results, with syntax colors, hover explanations, and image export
+  named function results, with syntax colors, hover explanations, and image export.
+  Branches tighten into unused space in normal and Advent of Code modes.
 - Primitive translation when switching languages
 - Dark theme (Dracula-style palette)
 - Advent of Code mode with separate example/full inputs, text-file import,

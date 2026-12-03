@@ -422,6 +422,11 @@
         .output.tinyapl.train-tree {
             line-height: 1.13;
         }
+        .explain-function-tree {
+            display: inline-grid;
+            justify-items: center;
+            text-align: left;
+        }
         .output.apl {
             line-height: 1.13;
         }
@@ -4529,7 +4534,7 @@
                     });
                 } else {
                     const { html, groups } = renderTinyaplExplainTree(tree);
-                    output.innerHTML = stdoutHtml + `<span style="display:inline-block;text-align:left" id="explainTreeRoot">${html}</span>`;
+                    output.innerHTML = stdoutHtml + `<span class="explain-function-tree" id="explainTreeRoot">${html}</span>`;
                     output.style.textAlign = 'center';
                     const explainRoot = document.getElementById('explainTreeRoot');
                     explainRoot._explainGroups = groups;

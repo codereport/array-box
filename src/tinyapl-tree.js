@@ -318,7 +318,7 @@ export function formatTinyaplFunctionTree(value) {
         collect(root);
         return {
             source: chars.join(''),
-            text: layoutFunctionTree(root, [], 0, null).lines.join('\n'),
+            text: layoutFunctionTree(root, [], 0, null, { tighten: true }).lines.join('\n'),
             groups,
             classes,
             // Keep the evaluated structure for the argument-flow prototype.
@@ -332,5 +332,11 @@ export function formatTinyaplFunctionTree(value) {
 }
 
 export function renderTinyaplExplainTree(tree) {
-    return renderFunctionExplainTree(tree.source, tree.text, tree.groups, 'tinyapl', tree.classes);
+    const rendered = renderFunctionExplainTree(tree.source, tree.text, tree.groups, 'tinyapl', tree.classes);
+    const newline = rendered.html.indexOf('\n');
+    // Center the source and diagram independently, including half-column gaps
+    // when their widths differ by an odd number of monospace characters.
+    return { ...rendered, html:
+        `<span class="explain-tree-source">${rendered.html.slice(0, newline).trimStart()}</span>\n` +
+        `<span class="explain-tree-diagram">${rendered.html.slice(newline + 1)}</span>` };
 }

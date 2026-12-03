@@ -312,12 +312,15 @@ export function installAocMode({ host, getCode, setCode, getLanguage, run, onCha
 // Wrap connector characters without changing the tree's text or column widths.
 // Gold garlands drape between junctions, with extra ties along longer branches.
 function decorateTree(root) {
+    const diagram = root.querySelector('.explain-tree-diagram');
+    if (diagram) root = diagram;
+    const firstTreeRow = diagram ? 0 : 1;
     if (root.querySelector('.aoc-tree-branch')) return;
     const rows = root.textContent.split('\n').map(row => [...row]);
     const connectors = '─┌┐└┘┬┴┼├┤╶╴';
     const garlands = new Map();
     rows.forEach((chars, row) => {
-        if (!row) return;
+        if (row < firstTreeRow) return;
         let start = null;
         for (let column = 0; column <= chars.length; column++) {
             if (column < chars.length && connectors.includes(chars[column])) {
@@ -351,7 +354,7 @@ function decorateTree(root) {
         const fragment = document.createDocumentFragment();
         let text = '';
         for (const char of node.textContent) {
-            if (row > 0 && connectors.includes(char)) {
+            if (row >= firstTreeRow && connectors.includes(char)) {
                 if (text) fragment.append(text);
                 text = '';
                 const branch = document.createElement('span');
@@ -370,7 +373,7 @@ function decorateTree(root) {
         if (text) fragment.append(text);
         node.replaceWith(fragment);
     }
-    const backdrop = createTreeBackdrop(rows, connectors);
+    const backdrop = createTreeBackdrop(rows, connectors, firstTreeRow);
     if (backdrop) {
         root.classList.add('aoc-festive-tree');
         root.prepend(backdrop);
@@ -378,11 +381,11 @@ function decorateTree(root) {
 }
 
 // Anchor a symmetric pine on the top node, with identical bough angles.
-function createTreeBackdrop(rows, connectors) {
+function createTreeBackdrop(rows, connectors, firstTreeRow) {
     const levels = [];
     const occupied = [];
     rows.forEach((chars, row) => {
-        if (!row) return; // Keep the source expression above the silhouette.
+        if (row < firstTreeRow) return; // Keep the source expression above the silhouette.
         const columns = chars.flatMap((char, column) => char.trim() ? [column] : []);
         if (!columns.length) return;
         const level = { row, left: columns[0], right: columns.at(-1) + 1 };

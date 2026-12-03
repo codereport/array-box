@@ -344,6 +344,70 @@ test('AoC train trees have white, red, and green lights and gold garlands withou
     assert.equal(await page.locator('.aoc-tree-backdrop').count(), 0);
 });
 
+test('TinyAPL uses the same tightened train tree in AoC and normal modes', async t => {
+    const { page } = await openEditor(t, 'tinyapl');
+    async function assertCentered() {
+        await page.evaluate(() => document.fonts.ready);
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        const padding = await page.locator('.explain-tree-diagram').evaluate(diagram => {
+            const box = diagram.closest('#output').getBoundingClientRect();
+            const walker = document.createTreeWalker(diagram, NodeFilter.SHOW_TEXT);
+            let left = Infinity, right = -Infinity;
+            while (walker.nextNode()) {
+                const node = walker.currentNode;
+                let offset = 0;
+                for (const char of node.textContent) {
+                    if (char.trim()) {
+                        const range = document.createRange();
+                        range.setStart(node, offset);
+                        range.setEnd(node, offset + char.length);
+                        const bounds = range.getBoundingClientRect();
+                        left = Math.min(left, bounds.left);
+                        right = Math.max(right, bounds.right);
+                    }
+                    offset += char.length;
+                }
+            }
+            return { left: left - box.left, right: box.right - right };
+        });
+        assert.ok(Math.abs(padding.left - padding.right) < 1, JSON.stringify(padding));
+    }
+    const code = "⦅+/6-6|·-⌺0÷'roygbv'∘⍳⦆∘⦅'rvbgyo'∊≠⊣⦆";
+    await page.locator('#codeInput').fill(code);
+    const text = await run(page);
+    const tree = page.locator('#explainTreeRoot');
+    assert.equal(await tree.textContent(), text);
+    assert.equal(Math.max(...text.split('\n').slice(1).map(row => [...row].length)), 26);
+    assert.ok(await tree.locator('.aoc-tree-light').count());
+    assert.ok(await tree.locator('.aoc-tree-tinsel').count());
+    assert.equal(await tree.locator('.aoc-tree-backdrop').count(), 1);
+    for (const width of [1540, 600]) {
+        await page.setViewportSize({ width, height: 1100 });
+        await page.locator('#codeInput').press('Enter');
+        await page.locator('#output.show').waitFor();
+        await assertCentered();
+    }
+    await tree.locator('.explain-source-char').filter({ hasText: '∊' }).hover();
+    await page.locator('#explainTooltip.show').waitFor();
+    assert.equal(await page.locator('#explainTooltipName').textContent(), '3-train (fork)');
+
+    await page.keyboard.press('Control+Shift+a');
+    await page.locator('#codeInput').fill(code);
+    await page.keyboard.press('Enter');
+    await page.locator('#output.show').waitFor();
+    assert.equal(await tree.textContent(), text);
+    assert.equal(await tree.locator('.aoc-tree-light, .aoc-tree-backdrop').count(), 0);
+    for (const width of [1540, 600]) {
+        await page.setViewportSize({ width, height: 1100 });
+        await page.locator('#codeInput').press('Enter');
+        await page.locator('#output.show').waitFor();
+        await assertCentered();
+    }
+    await tree.locator('.explain-source-char').filter({ hasText: '∊' }).hover();
+    await page.locator('#explainTooltip.show').waitFor();
+    assert.equal(await page.locator('#explainTooltipName').textContent(), '3-train (fork)');
+});
+
 test('BQN, J, and TinyAPL train trees preserve the last answer check after edits', async t => {
     for (const [language, starter, train] of [
         ['bqn', '≠lines', '+´÷≠'],

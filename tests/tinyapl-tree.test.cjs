@@ -161,7 +161,7 @@ test('TinyAPL compact trains preserve empty tines without adding diamonds around
     // Actual interpreter representation of issue #242's ⦅+/·|·-⌺-∘\'a\'⦆.
     const tree = formatTinyaplFunctionTree(fn('⦅(+)/ ⋄  ⋄ | ⋄  ⋄ (-)⌺ ⋄ (-)∘(a)⦆'));
     assert.equal(tree.source, "⦅+/·|·-⌺-∘'a'⦆");
-    assert.equal(tree.text, "  ┌─┴─┐\n  / ┌─┴──┐\n┌─┘ |   ┌┴─┐\n+       ⌺  ∘\n      ┌─┘ ┌┴─┐\n      -   - 'a'");
+    assert.equal(tree.text, "  ┌┴─┐\n  / ┌┴─┐\n┌─┘ | ┌┴─┐\n+     ⌺  ∘\n    ┌─┘ ┌┴─┐\n    -   - 'a'");
     assert.deepEqual(tree.groups.at(-1).cols, [1, 2, 4, 6, 7, 8, 9, 10, 11, 12]);
     assert.ok(!renderTinyaplExplainTree(tree).html.includes('⋄'));
 
@@ -173,6 +173,43 @@ test('TinyAPL compact trains preserve empty tines without adding diamonds around
     ]) {
         assert.equal(formatTinyaplFunctionTree(fn(repr)).source, source);
     }
+});
+
+test('TinyAPL tightens the rainbow train by fitting its shallow right branch beside the left branch', async () => {
+    const { formatTinyaplFunctionTree } = await load();
+    // Evaluated representation of the train in the reported screenshot.
+    const repr = '(⦅(+)/ ⋄ 6 ⋄ - ⋄ 6 ⋄ | ⋄  ⋄ (-)⌺ ⋄ 0 ⋄ ÷ ⋄ (roygbv)∘(⍳)⦆)∘(⦅rvbgyo ⋄ ∊ ⋄ ≠ ⋄ ⊣⦆)';
+    const tree = formatTinyaplFunctionTree(fn(repr));
+    assert.equal(tree.source, "⦅+/6-6|·-⌺0÷'roygbv'∘⍳⦆∘⦅'rvbgyo'∊≠⊣⦆");
+    assert.equal(tree.text, [
+        '           ∘',
+        '    ┌──────┴───────┐',
+        '  ┌─┴─┐        ┌───┴───┐',
+        "  / ┌─┼───┐ 'rvbgyo' ┌─┼─┐",
+        '┌─┘ 6 - ┌─┼───┐      ∊ ≠ ⊣',
+        '+       6 | ┌─┴─┐',
+        '            ⌺ ┌─┼─┐',
+        '          ┌─┘ 0 ÷ ∘',
+        '          -    ┌──┴──┐',
+        "            'roygbv' ⍳",
+    ].join('\n'));
+});
+
+test('TinyAPL tightening checks earlier siblings below a shallow middle tine', async () => {
+    const { formatTinyaplFunctionTree } = await load();
+    const tree = formatTinyaplFunctionTree(fn('⦅(ABCDEFGHIJK)¨ ⋄ M ⋄ (NOPQRSTUVWX)¨⦆'));
+    assert.equal(tree.text, [
+        '       ┌─┼─────────┐',
+        '       ¨ M         ¨',
+        '     ┌─┘         ┌─┘',
+        'ABCDEFGHIJK NOPQRSTUVWX',
+    ].join('\n'));
+});
+
+test('TinyAPL tightening preserves spaces and Unicode columns in literal labels', async () => {
+    const { formatTinyaplFunctionTree } = await load();
+    const tree = formatTinyaplFunctionTree(fn('⦅"a 🦌 b" ⋄ , ⋄ ⊢⦆'));
+    assert.equal(tree.text, '   ┌────┼─┐\n"a 🦌 b" , ⊢');
 });
 
 test('TinyAPL unquoted string operands regain quotes and string highlighting in both tree rows and source', async () => {

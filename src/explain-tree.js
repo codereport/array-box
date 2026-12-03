@@ -764,7 +764,7 @@ function aplDisplayTree(expression) {
     return { root, chars };
 }
 
-export function layoutFunctionTree(node, chars = [], depth = 0, parseLeaf = aplDisplayTree) {
+export function layoutFunctionTree(node, chars = [], depth = 0, parseLeaf = aplDisplayTree, options = {}) {
     const label = node => node.text ?? node.cols.map(c => chars[c]).join('');
     if (depth > 50) throw new Error('Function tree is too deep');
     if (node.type === 'func') {
@@ -772,7 +772,7 @@ export function layoutFunctionTree(node, chars = [], depth = 0, parseLeaf = aplD
         const parsed = parseLeaf?.(text);
         const nested = parsed && (parsed.root.type !== 'func' ||
             (text.startsWith('(') && text.endsWith(')'))) ? parsed : null;
-        if (nested) return layoutFunctionTree(nested.root, nested.chars, depth + 1, parseLeaf);
+        if (nested) return layoutFunctionTree(nested.root, nested.chars, depth + 1, parseLeaf, options);
         const width = [...text].length;
         return { lines: [text], width, anchor: Math.floor((width - 1) / 2) };
     }
@@ -780,23 +780,52 @@ export function layoutFunctionTree(node, chars = [], depth = 0, parseLeaf = aplD
     const children = node.type === '1-mod' ? [node.operand]
         : node.type === '2-mod' ? [node.left, node.right]
         : node.type === 'atop' ? [node.f, node.g] : [node.f, node.g, node.h];
-    const layouts = children.map(child => layoutFunctionTree(child, chars, depth + 1, parseLeaf));
+    const layouts = children.map(child => layoutFunctionTree(child, chars, depth + 1, parseLeaf, options));
     const offsets = [];
+    const rightEdges = [];
     let width = 0;
     for (const child of layouts) {
-        offsets.push(width);
-        width += child.width + 1;
+        let offset = offsets.length ? width + 1 : 0;
+        if (options.tighten) {
+            // Pack siblings by their occupied rows rather than their bounding
+            // rectangles. Include connectors and whole labels in each contour,
+            // leaving a blank column between branches wherever they coexist.
+            offset = -Infinity;
+            child.lines.forEach((line, row) => {
+                const left = [...line].findIndex(ch => ch !== ' ');
+                if (left >= 0 && rightEdges[row] !== undefined) {
+                    offset = Math.max(offset, rightEdges[row] + 2 - left);
+                }
+            });
+            if (!Number.isFinite(offset)) offset = 0;
+            child.lines.forEach((line, row) => {
+                const right = [...line.trimEnd()].length - 1;
+                if (right >= 0) rightEdges[row] = offset + right;
+            });
+        }
+        offsets.push(offset);
+        width = Math.max(width, offset + child.width);
     }
-    width--;
+    const leftEdge = Math.min(...offsets);
+    if (leftEdge < 0) {
+        offsets.forEach((offset, i) => { offsets[i] = offset - leftEdge; });
+        width -= leftEdge;
+    }
     const anchors = layouts.map((child, i) => offsets[i] + child.anchor);
     const anchor = node.type === '1-mod' ? anchors[0] + 2
         : node.type === 'fork' ? anchors[1] : Math.floor((anchors[0] + anchors.at(-1)) / 2);
     const modifier = node.modifier ? label(node.modifier) : '';
     width = Math.max(width, anchor + [...modifier].length);
     const height = Math.max(...layouts.map(child => child.lines.length));
-    const lines = Array.from({ length: height }, (_, r) => layouts.map((child, i) =>
-        (child.lines[r] || '').padEnd(child.width) + (i < layouts.length - 1 ? ' ' : '')
-    ).join('').trimEnd());
+    const lines = Array.from({ length: height }, (_, r) => {
+        const row = Array(width).fill(' ');
+        layouts.forEach((child, i) => {
+            [...(child.lines[r] || '')].forEach((ch, c) => {
+                if (ch !== ' ') row[offsets[i] + c] = ch;
+            });
+        });
+        return row.join('').trimEnd();
+    });
 
     const connector = Array(width).fill(' ');
     const lastAnchor = node.type === '1-mod' ? anchor : anchors.at(-1);
