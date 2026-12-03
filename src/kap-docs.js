@@ -404,7 +404,7 @@ export const kapGlyphDocs = {
     "⍸": {
         "glyph": "⍸",
         "type": "function",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1756",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1759",
         "monad": {
             "name": "Where",
             "description": "Given an array of positive integers, return indexes where nonzero elements exist. Values repeated per integer value.",
@@ -629,7 +629,7 @@ export const kapGlyphDocs = {
     "∊": {
         "glyph": "∊",
         "type": "function",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1594",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1597",
         "monad": {
             "name": "Enlist",
             "description": "Recursively find all atomic values and return them as a single-dimensional array.",
@@ -644,7 +644,7 @@ export const kapGlyphDocs = {
     "⍷": {
         "glyph": "⍷",
         "type": "function",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1626",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1629",
         "dyad": {
             "name": "Find",
             "description": "Test entire A against each position in B. Returns boolean array same shape as B with 1 at match start positions.",
@@ -654,7 +654,7 @@ export const kapGlyphDocs = {
     "⍋": {
         "glyph": "⍋",
         "type": "function",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1636",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1639",
         "monad": {
             "name": "Grade Up",
             "description": "Returns a permutation vector. Indexing into argument with result gives sorted array (ascending).",
@@ -664,7 +664,7 @@ export const kapGlyphDocs = {
     "⍒": {
         "glyph": "⍒",
         "type": "function",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1646",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1649",
         "monad": {
             "name": "Grade Down",
             "description": "Same as ⍋ but for descending order.",
@@ -674,7 +674,7 @@ export const kapGlyphDocs = {
     "/": {
         "glyph": "/",
         "type": "operator",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2007",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2010",
         "monad": {
             "name": "Reduce",
             "description": "Apply function between elements. Lazy evaluation.",
@@ -689,7 +689,7 @@ export const kapGlyphDocs = {
     "⌿": {
         "glyph": "⌿",
         "type": "operator",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2054",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2058",
         "monad": {
             "name": "Reduce First",
             "description": "Same as / but axis defaults to 0. Result is enclosed for rank-1 input (APL-compatible).",
@@ -704,7 +704,7 @@ export const kapGlyphDocs = {
     "\\": {
         "glyph": "\\",
         "type": "operator",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2138",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2142",
         "monad": {
             "name": "Scan",
             "description": "Like reduce but preserves intermediary results. Computed left-to-right (like BQN/J, unlike APL).",
@@ -714,7 +714,7 @@ export const kapGlyphDocs = {
     "⍀": {
         "glyph": "⍀",
         "type": "operator",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2155",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2159",
         "monad": {
             "name": "Scan First",
             "description": "Same as \\ but scans along axis 0.",
@@ -724,7 +724,7 @@ export const kapGlyphDocs = {
     "¨": {
         "glyph": "¨",
         "type": "operator",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1992",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1995",
         "monad": {
             "name": "Each",
             "description": "Apply function to each element. Result is lazy - function called when value retrieved.",
@@ -734,7 +734,7 @@ export const kapGlyphDocs = {
     "⌻": {
         "glyph": "⌻",
         "type": "operator",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2067",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2071",
         "dyad": {
             "name": "Outer Product",
             "description": "Returns array of all combinations of elements from last axis of A with leading axis of B.",
@@ -744,7 +744,7 @@ export const kapGlyphDocs = {
     "∙": {
         "glyph": "∙",
         "type": "operator",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2090",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2094",
         "dyad": {
             "name": "Inner Product",
             "description": "APL-compatible inner product. Uses middle dot instead of period.",
@@ -754,7 +754,7 @@ export const kapGlyphDocs = {
     "⍨": {
         "glyph": "⍨",
         "type": "operator",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2096",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2100",
         "monad": {
             "name": "Duplicate",
             "description": "Derives monadic function that calls F dyadically with same argument on both sides.",
@@ -769,7 +769,7 @@ export const kapGlyphDocs = {
     "⍣": {
         "glyph": "⍣",
         "type": "operator",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2120",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2124",
         "monad": {
             "name": "Power Operator",
             "description": "Repeatedly apply f. If g is integer, apply f that many times. If g is function, apply until g returns 1.",
@@ -779,7 +779,7 @@ export const kapGlyphDocs = {
     "⍤": {
         "glyph": "⍤",
         "type": "operator",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2161",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2165",
         "monad": {
             "name": "Rank",
             "description": "Apply function to cells of specified rank. Negative rank is complementary (excludes leading axes).",
@@ -789,7 +789,7 @@ export const kapGlyphDocs = {
     "∘": {
         "glyph": "∘",
         "type": "operator",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2291",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2295",
         "monad": {
             "name": "Compose",
             "description": "x A∘B y evaluates as x A (B y). A∘B y evaluates as y A (B y).",
@@ -799,7 +799,7 @@ export const kapGlyphDocs = {
     "⍛": {
         "glyph": "⍛",
         "type": "operator",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2296",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2300",
         "monad": {
             "name": "Inverse Compose",
             "description": "x A⍛B y evaluates as (A x) B y. A⍛B y evaluates as (A y) B y.",
@@ -809,7 +809,7 @@ export const kapGlyphDocs = {
     "⍥": {
         "glyph": "⍥",
         "type": "operator",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2301",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2305",
         "monad": {
             "name": "Over",
             "description": "x A⍥B y evaluates as (B x) A (B y). Processes arguments with B before acting with A.",
@@ -819,7 +819,7 @@ export const kapGlyphDocs = {
     "⍢": {
         "glyph": "⍢",
         "type": "operator",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2310",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2314",
         "monad": {
             "name": "Structural Under",
             "description": "Call B, apply A to result, then reverse effect of B. Works with non-invertible structural functions.",
@@ -829,7 +829,7 @@ export const kapGlyphDocs = {
     "∵": {
         "glyph": "∵",
         "type": "operator",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2177",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2181",
         "monad": {
             "name": "Derive Bitwise",
             "description": "Derives function performing operation on individual bits. +∵ is xor, ×∵ is and, ∨∵ is or, etc.",
@@ -839,7 +839,7 @@ export const kapGlyphDocs = {
     "∥": {
         "glyph": "∥",
         "type": "operator",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2207",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2211",
         "monad": {
             "name": "Parallel",
             "description": "Derives parallel version of function. Currently only works with ¨ (each). Function must be pure.",
@@ -849,7 +849,7 @@ export const kapGlyphDocs = {
     "˝": {
         "glyph": "˝",
         "type": "operator",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2227",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2231",
         "monad": {
             "name": "Inverse",
             "description": "Derives functional inverse. F F˝ x = x. For dyadic: x F x F˝ y = y.",
@@ -859,7 +859,7 @@ export const kapGlyphDocs = {
     "⍰": {
         "glyph": "⍰",
         "type": "operator",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2243",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2247",
         "monad": {
             "name": "Conditional Null",
             "description": "If right argument is null, returns null. Otherwise calls original function. Useful for hashmap lookups.",
@@ -889,7 +889,7 @@ export const kapGlyphDocs = {
     "⊆": {
         "glyph": "⊆",
         "type": "function",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1714",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1717",
         "monad": {
             "name": "Nest",
             "description": "APL-compatible nest function.",
@@ -904,7 +904,7 @@ export const kapGlyphDocs = {
     "⊇": {
         "glyph": "⊇",
         "type": "function",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1735",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1738",
         "dyad": {
             "name": "Select",
             "description": "A is array of coordinates. Return values from B at those coordinates.",
@@ -914,7 +914,7 @@ export const kapGlyphDocs = {
     "⫇": {
         "glyph": "⫇",
         "type": "function",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1748",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1751",
         "dyad": {
             "name": "Group",
             "description": "A is integers. Group major cells of B by A values. Negative A values drop those cells.",
@@ -924,7 +924,7 @@ export const kapGlyphDocs = {
     "∪": {
         "glyph": "∪",
         "type": "function",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1823",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1826",
         "monad": {
             "name": "Unique",
             "description": "Return an array of all unique elements in the argument.",
@@ -939,7 +939,7 @@ export const kapGlyphDocs = {
     "∩": {
         "glyph": "∩",
         "type": "function",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1854",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1857",
         "dyad": {
             "name": "Intersection",
             "description": "Returns elements present in both A and B.",
@@ -949,7 +949,7 @@ export const kapGlyphDocs = {
     "⊤": {
         "glyph": "⊤",
         "type": "function",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1838",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1841",
         "dyad": {
             "name": "Encode",
             "description": "Compute representation of B in radix system defined by A. Inverse of Decode.",
@@ -959,7 +959,7 @@ export const kapGlyphDocs = {
     "⊥": {
         "glyph": "⊥",
         "type": "function",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1847",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1850",
         "dyad": {
             "name": "Decode",
             "description": "Evaluate B in radix system defined by A. Inverse of Encode.",
@@ -969,7 +969,7 @@ export const kapGlyphDocs = {
     "⌸": {
         "glyph": "⌸",
         "type": "function",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2259",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2263",
         "dyad": {
             "name": "Key",
             "description": "Group values B by keys A. Returns n-by-2 array with unique keys and their grouped values.",
@@ -979,7 +979,7 @@ export const kapGlyphDocs = {
     "⌹": {
         "glyph": "⌹",
         "type": "function",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1861",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1864",
         "monad": {
             "name": "Matrix Inverse",
             "description": "Return the inverse of a matrix.",
@@ -994,7 +994,7 @@ export const kapGlyphDocs = {
     "…": {
         "glyph": "…",
         "type": "function",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1873",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1876",
         "dyad": {
             "name": "Range",
             "description": "Generate sequence from A to B. If arrays, use last of A and first of B as range endpoints.",
@@ -1004,7 +1004,7 @@ export const kapGlyphDocs = {
     "≬": {
         "glyph": "≬",
         "type": "function",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1904",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1907",
         "monad": {
             "name": "Create List",
             "description": "Create an N-tuple containing the elements of the input array.",
@@ -1014,7 +1014,7 @@ export const kapGlyphDocs = {
     "%": {
         "glyph": "%",
         "type": "function",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1699",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1702",
         "dyad": {
             "name": "Case",
             "description": "A is indices, B is list of arrays same shape as A. Pick value from corresponding subarray for each cell.",
@@ -1024,7 +1024,7 @@ export const kapGlyphDocs = {
     "⍎": {
         "glyph": "⍎",
         "type": "function",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1692",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1695",
         "monad": {
             "name": "Parse Number",
             "description": "Given a string, attempt to parse it as a number. Raises error if parsing fails.",
@@ -1034,7 +1034,7 @@ export const kapGlyphDocs = {
     "⍕": {
         "glyph": "⍕",
         "type": "function",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1665",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1668",
         "monad": {
             "name": "Format",
             "description": "Returns a string representation of the argument.",
@@ -1109,7 +1109,7 @@ export const kapGlyphDocs = {
     "→": {
         "glyph": "→",
         "type": "syntax",
-        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2638",
+        "docUrl": "https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2642",
         "monad": {
             "name": "Return",
             "description": "Return value from innermost function.",
