@@ -38,8 +38,9 @@ let browser;
 before(async () => { browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); });
 after(async () => { await browser?.close(); });
 
-async function openEditor(t, { language = 'apl', nature3D = false, preserveNatureFrames = true, ...options } = {}) {
+async function openEditor(t, { language = 'apl', nature3D = false, preserveNatureFrames = true, controlledClock = false, ...options } = {}) {
     const page = await browser.newPage({ viewport: { width: 1100, height: 700 }, ...options });
+    if (controlledClock) await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
     if (nature3D && preserveNatureFrames) await page.addInitScript(() => {
         // Preserve the framebuffer only in tests so pixels can be compared between frames.
         const getContext = HTMLCanvasElement.prototype.getContext;
@@ -74,6 +75,9 @@ async function openEditor(t, { language = 'apl', nature3D = false, preserveNatur
     await page.keyboard.press('Space');
     await page.locator('#languageButton.startup-spinning').waitFor({ state: 'hidden' });
     await page.waitForFunction(lang => document.getElementById('codeInput').classList.contains(lang), language);
+    // Let startup run normally, then hold timers and animation frames until the
+    // test advances them. Browser round trips must not consume highlight time.
+    if (controlledClock) await page.clock.pauseAt(new Date('2026-01-01T01:00:00Z'));
     return { page, errors, wallpaperRequests };
 }
 
@@ -424,7 +428,7 @@ async function captureRainHighlights(page) {
 }
 
 test('prefix-key glyphs light up matching rain and fade back to the same still frame', async t => {
-    const { page, errors } = await openEditor(t, { reducedMotion: 'reduce' });
+    const { page, errors } = await openEditor(t, { reducedMotion: 'reduce', controlledClock: true });
     await captureRainHighlights(page);
     await page.keyboard.press('Control+Shift+m');
     const baseline = await snapshot(page);
@@ -438,24 +442,28 @@ test('prefix-key glyphs light up matching rain and fade back to the same still f
     await page.keyboard.press(key);
     assert.equal(await page.locator('#codeInput').textContent(), glyph);
     const painted = await page.evaluate(() => window.rainPaint);
+    assert.ok(painted.some(item => item.glyph === glyph), 'the typed glyph appears in the rain');
     assert.ok(painted.filter(item => item.glyph === glyph).every(item => item.alpha === 1 && item.glow > 0));
     assert.ok(painted.filter(item => item.glyph !== glyph).every(item => item.glow === 0 && item.color === '#ffffff'));
     assert.notEqual(await snapshot(page), baseline);
 
-    await page.waitForTimeout(650);
+    await page.clock.runFor(950);
     assert.ok(await page.evaluate(glyph => window.rainPaint.filter(item => item.glyph === glyph)
         .every(item => item.alpha === 1), glyph), 'matching glyphs stay bright before fading');
-    await page.waitForFunction(glyph => window.rainPaint.some(item =>
-        item.glyph === glyph && item.glow > 0 && item.alpha < 1), glyph);
-    await page.waitForFunction(() => window.rainPaint.every(item => item.glow === 0));
+    await page.clock.runFor(550);
+    assert.ok(await page.evaluate(glyph => window.rainPaint.some(item =>
+        item.glyph === glyph && item.glow > 0 && item.alpha < 1), glyph), 'matching glyphs fade after the hold');
+    await page.clock.runFor(600);
+    assert.ok(await page.evaluate(() => window.rainPaint.every(item => item.glow === 0)),
+        'the highlight ends after the fade');
     assert.equal(await snapshot(page), baseline, 'fading restores the original glyph positions, colors, and opacity');
-    await page.waitForTimeout(150);
+    await page.clock.runFor(150);
     assert.equal(await snapshot(page), baseline, 'reduced-motion rain stays still after the highlight ends');
     assert.deepEqual(errors, []);
 });
 
 test('completed J tokens glow, repeated typing extends the highlight, and toggling clears it', async t => {
-    const { page, errors } = await openEditor(t, { language: 'j', reducedMotion: 'reduce' });
+    const { page, errors } = await openEditor(t, { language: 'j', reducedMotion: 'reduce', controlledClock: true });
     await captureRainHighlights(page);
     await page.keyboard.press('Control+Shift+m');
     await snapshot(page);
@@ -466,9 +474,9 @@ test('completed J tokens glow, repeated typing extends the highlight, and toggli
     await page.keyboard.type(token);
     assert.ok(await page.evaluate(token => window.rainPaint.some(item =>
         item.glyph === token && item.alpha === 1 && item.glow > 0), token));
-    await page.waitForTimeout(800);
+    await page.clock.runFor(800);
     await page.keyboard.type(token);
-    await page.waitForTimeout(500);
+    await page.clock.runFor(500);
     assert.ok(await page.evaluate(token => window.rainPaint.filter(item => item.glyph === token)
         .every(item => item.alpha === 1 && item.glow > 0), token), 'typing again restarts the hold time');
     assert.equal(await page.locator('#codeInput').textContent(), token.repeat(2));
