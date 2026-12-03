@@ -114,7 +114,7 @@ trimHoriz ⇐ {
   ⍝ is usually 2 (one character for the cell content and one for the space
   ⍝ between cells). For character arrays, this is 1.
   arrayMaxWidth ← ↑sysparam 'kap:rendererParameters
-  if ((↑⌽⍴⍵) > (+/arrayMaxWidth)÷2) {
+  if ((↑⌽⍴⍵) > ⌊(+/arrayMaxWidth)÷2) {
     ((⌈arrayMaxWidth[0]÷⍺)↑[¯1+≢⍴⍵])«,»((-⌈arrayMaxWidth[1]÷⍺)↑[¯1+≢⍴⍵]) ⍵
   } else {
     ⍵
