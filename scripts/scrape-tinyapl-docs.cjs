@@ -195,6 +195,24 @@ function fileNameToDisplayName(fileName) {
 }
 
 /**
+ * Read argument valence from the call pattern, including optional left arguments.
+ * Constant values and assignments to output streams have no function valence.
+ */
+function determineValence(pattern) {
+    const expression = pattern.match(/^[a-z]←(.+)$/)?.[1];
+    if (!expression) return undefined;
+    if (/^\[[a-z]\]/.test(expression)) return 'ambivalent';
+    if (/^[a-z]/.test(expression)) return 'dyad';
+    if (/[a-z]$/.test(expression)) return 'monad';
+    return undefined;
+}
+
+function findValenceOverload(overloads, valence) {
+    return overloads.find(overload => overload.valence === valence) ||
+        overloads.find(overload => overload.valence === 'ambivalent');
+}
+
+/**
  * Main scraping function
  */
 async function scrapeTinyaplDocs() {
@@ -226,9 +244,7 @@ async function scrapeTinyaplDocs() {
                 const example = extractExample(body);
                 const type = determineType(name, body, pattern);
                 
-                // Check if this is monad vs dyad based on pattern
-                const isMonad = pattern && !pattern.includes('←') && pattern.match(/^[a-z]←[^←]+$/);
-                const isDyad = pattern && pattern.includes('x') && pattern.includes('y');
+                const valence = determineValence(pattern);
                 
                 const fileSlug = file.name.replace('.mdx', '');
                 const docUrl = `https://beta.tinyapl.rubenverg.com/docs/primitive/${fileSlug}`;
@@ -252,34 +268,14 @@ async function scrapeTinyaplDocs() {
                     docUrl: docUrl
                 };
                 
-                // Check if this is monad or dyad
-                if (isMonad || (!isDyad && description)) {
-                    overload.valence = 'monad';
-                }
-                if (isDyad) {
-                    overload.valence = 'dyad';
-                }
+                if (valence) overload.valence = valence;
                 
                 glyphDocs[glyph].overloads.push(overload);
                 
                 // Also maintain backward-compatible monad/dyad fields
-                if (isMonad || (!isDyad && description)) {
-                    if (!glyphDocs[glyph].monad) {
-                        glyphDocs[glyph].monad = {
-                            name: name,
-                            description: description,
-                            example: example
-                        };
-                    }
-                }
-                if (isDyad) {
-                    if (!glyphDocs[glyph].dyad) {
-                        glyphDocs[glyph].dyad = {
-                            name: name,
-                            description: description,
-                            example: example
-                        };
-                    }
+                for (const arity of ['monad', 'dyad']) {
+                    if (findValenceOverload(glyphDocs[glyph].overloads, arity) !== overload) continue;
+                    glyphDocs[glyph][arity] = { name, description, example };
                 }
                 
                 // If neither clearly monad nor dyad, store as general info
@@ -422,4 +418,6 @@ async function main() {
     }
 }
 
-main();
+module.exports = { determineValence, findValenceOverload, generateJsModule };
+
+if (require.main === module) main();

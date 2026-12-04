@@ -1092,12 +1092,20 @@
         }
 
         .f1-doc-tooltip-section-title {
+            display: flex;
+            align-items: baseline;
+            gap: 14px;
             font-family: 'JetBrains Mono', monospace;
             font-size: 23px;
             font-weight: 600;
             font-variant-ligatures: none;
             color: #60a5fa;
             margin-bottom: 7px;
+        }
+
+        .f1-doc-tooltip-valence {
+            flex-shrink: 0;
+            font-weight: 400;
         }
 
         .f1-doc-tooltip-section-desc {
@@ -5697,6 +5705,14 @@
 
             // Get syntax class for glyph coloring (matches keyboard/character set)
             const syntaxClass = getSyntaxClassForGlyph(glyph);
+            const showValence = currentLanguage !== 'uiua' &&
+                (doc.type === 'function' || doc.type === 'verb' || syntaxClass === 'syntax-function');
+            const sectionTitle = (name, valence) => {
+                const label = { monad: 'Monadic', dyad: 'Dyadic', ambivalent: 'Monadic / Dyadic' }[valence];
+                const badge = showValence && label ?
+                    `<span class="f1-doc-tooltip-type f1-doc-tooltip-valence">${label}</span>` : '';
+                return `<div class="f1-doc-tooltip-section-title"><span>${escapeHtml(name)}</span>${badge}</div>`;
+            };
 
             let html = '<div class="f1-doc-tooltip-header">';
             html += `<span class="f1-doc-tooltip-glyph ${syntaxClass}" style="font-family: ${fontFamily}">${escapeHtml(glyph)}</span>`;
@@ -5708,10 +5724,13 @@
 
             // Handle different doc formats
             if (doc.overloads && doc.overloads.length > 0) {
-                // TinyAPL style: multiple overloads
-                for (const overload of doc.overloads) {
+                // Keep monadic forms first, preserving source order within each valence.
+                const valenceOrder = { monad: 0, ambivalent: 1, dyad: 2 };
+                const overloads = [...doc.overloads].sort((a, b) =>
+                    (valenceOrder[a.valence] ?? 3) - (valenceOrder[b.valence] ?? 3));
+                for (const overload of overloads) {
                     html += '<div class="f1-doc-tooltip-section">';
-                    html += `<div class="f1-doc-tooltip-section-title">${escapeHtml(overload.name)}</div>`;
+                    html += sectionTitle(overload.name, overload.valence);
                     if (overload.pattern) {
                         html += `<div class="f1-doc-tooltip-example" style="font-family: ${fontFamily}">${highlightCode(overload.pattern, currentLanguage)}</div>`;
                     }
@@ -5727,7 +5746,7 @@
                 // BQN/APL/J style: monad and dyad sections
                 if (doc.monad) {
                     html += '<div class="f1-doc-tooltip-section">';
-                    html += `<div class="f1-doc-tooltip-section-title">${escapeHtml(doc.monad.name)}</div>`;
+                    html += sectionTitle(doc.monad.name, 'monad');
                     if (doc.monad.description) {
                         html += `<div class="f1-doc-tooltip-section-desc">${escapeDesc(doc.monad.description)}</div>`;
                     }
@@ -5738,7 +5757,7 @@
                 }
                 if (doc.dyad) {
                     html += '<div class="f1-doc-tooltip-section">';
-                    html += `<div class="f1-doc-tooltip-section-title">${escapeHtml(doc.dyad.name)}</div>`;
+                    html += sectionTitle(doc.dyad.name, 'dyad');
                     if (doc.dyad.description) {
                         html += `<div class="f1-doc-tooltip-section-desc">${escapeDesc(doc.dyad.description)}</div>`;
                     }

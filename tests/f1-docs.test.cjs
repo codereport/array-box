@@ -100,3 +100,89 @@ test('F1 prefers selected J primitives over adjacent tokens', async t => {
         });
     }
 });
+
+async function openGlyphDocs(page, language, glyph) {
+    await setCodeAndCaret(page, glyph, language, 0);
+    await page.keyboard.press('F1');
+    const tooltip = page.locator('#f1DocTooltip.show');
+    await tooltip.waitFor();
+    return tooltip;
+}
+
+test('TinyAPL F1 puts monadic overloads first for every documented glyph', async t => {
+    const { tinyaplGlyphDocs } = await import('../src/tinyapl-docs.js');
+    const page = await openEditor(t, 'tinyapl');
+
+    for (const [glyph, doc] of Object.entries(tinyaplGlyphDocs)) {
+        if (!doc.overloads?.some(o => o.valence === 'monad') ||
+            !doc.overloads.some(o => o.valence === 'dyad')) continue;
+
+        const tooltip = await openGlyphDocs(page, 'tinyapl', glyph);
+        const names = await tooltip.locator('.f1-doc-tooltip-section-title > span:first-child').allTextContents();
+        const monads = doc.overloads.filter(o => o.valence === 'monad').map(o => o.name);
+        const ambivalent = doc.overloads.filter(o => o.valence === 'ambivalent').map(o => o.name);
+        const dyads = doc.overloads.filter(o => o.valence === 'dyad').map(o => o.name);
+        assert.deepEqual(names, [...monads, ...ambivalent, ...dyads], glyph);
+        await page.keyboard.press('Escape');
+    }
+});
+
+test('F1 labels function forms in every language except Uiua using right-aligned badges', async t => {
+    for (const language of ['apl', 'bqn', 'j', 'kap', 'tinyapl']) {
+        await t.test(language, async t => {
+            const page = await openEditor(t, language);
+            const tooltip = await openGlyphDocs(page, language, '+');
+            const badges = tooltip.locator('.f1-doc-tooltip-valence');
+            assert.deepEqual(await badges.allTextContents(), ['Monadic', 'Dyadic']);
+
+            await page.evaluate(() => document.fonts.ready);
+            const positions = await tooltip.evaluate(el => {
+                const headerBadge = el.querySelector('.f1-doc-tooltip-header .f1-doc-tooltip-type');
+                const style = getComputedStyle(headerBadge);
+                return [...el.querySelectorAll('.f1-doc-tooltip-valence')].map(badge => {
+                    const rect = badge.getBoundingClientRect();
+                    const title = badge.previousElementSibling.getBoundingClientRect();
+                    const badgeStyle = getComputedStyle(badge);
+                    return {
+                        rightAligned: Math.abs(rect.right - headerBadge.getBoundingClientRect().right) < 1,
+                        besideName: rect.left > title.right && rect.top < title.bottom && rect.bottom > title.top,
+                        sameStyle: ['backgroundColor', 'color', 'fontFamily', 'fontSize', 'fontWeight',
+                            'borderRadius', 'padding', 'letterSpacing', 'textTransform']
+                            .every(key => badgeStyle[key] === style[key]),
+                    };
+                });
+            });
+            for (const position of positions) {
+                assert.deepEqual(position, { rightAligned: true, besideName: true, sameStyle: true });
+            }
+            assert.equal(await tooltip.locator('.f1-doc-tooltip-header .f1-doc-tooltip-type').textContent(),
+                language === 'j' ? 'verb' : 'function');
+        });
+    }
+});
+
+test('TinyAPL F1 labels single and optional argument forms accurately', async t => {
+    const page = await openEditor(t, 'tinyapl');
+    for (const [glyph, labels] of [
+        ['⍎', ['Monadic']],
+        ['<', ['Dyadic']],
+        ['⍱', ['Dyadic']],
+        ['⊢', ['Monadic / Dyadic']],
+        ['⍉', ['Monadic', 'Monadic / Dyadic']],
+        ['⍬', []],
+    ]) {
+        const tooltip = await openGlyphDocs(page, 'tinyapl', glyph);
+        assert.deepEqual(await tooltip.locator('.f1-doc-tooltip-valence').allTextContents(), labels, glyph);
+        await page.keyboard.press('Escape');
+    }
+});
+
+test('F1 keeps Uiua and non-function help free of function valence badges', async t => {
+    for (const [language, glyph] of [['uiua', '+'], ['apl', '∘'], ['bqn', '¨'], ['j', '@'], ['kap', '⍨'], ['tinyapl', '¨']]) {
+        await t.test(`${language} ${glyph}`, async t => {
+            const page = await openEditor(t, language);
+            const tooltip = await openGlyphDocs(page, language, glyph);
+            assert.equal(await tooltip.locator('.f1-doc-tooltip-valence').count(), 0);
+        });
+    }
+});

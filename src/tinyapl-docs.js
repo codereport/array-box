@@ -331,10 +331,15 @@ export const tinyaplGlyphDocs = {
                             "description": "If x is provided, the left operand must be a function.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/at",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "At",
+                    "description": "If x is provided, the left operand must be a function.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "At",
                     "description": "If x is provided, the left operand must be a function.",
                     "example": ""
@@ -465,10 +470,15 @@ export const tinyaplGlyphDocs = {
                             "description": "If x is not provided, r is the result of applying F to each element of y, under disclosing it.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/each",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Each",
+                    "description": "If x is not provided, r is the result of applying F to each element of y, under disclosing it.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Each",
                     "description": "If x is not provided, r is the result of applying F to each element of y, under disclosing it.",
                     "example": ""
@@ -485,10 +495,15 @@ export const tinyaplGlyphDocs = {
                             "description": "Note that « and » are two separate operators, but only meant to be used together.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/fork",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Fork",
+                    "description": "Note that « and » are two separate operators, but only meant to be used together.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Fork",
                     "description": "Note that « and » are two separate operators, but only meant to be used together.",
                     "example": ""
@@ -607,10 +622,15 @@ export const tinyaplGlyphDocs = {
                             "description": "r is the result of calling the inverse of F on \\[x and\\] y. Each function can have up to six inverses:",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/inverse",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Inverse",
+                    "description": "r is the result of calling the inverse of F on \\[x and\\] y. Each function can have up to six inverses:",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Inverse",
                     "description": "r is the result of calling the inverse of F on \\[x and\\] y. Each function can have up to six inverses:",
                     "example": ""
@@ -733,10 +753,15 @@ export const tinyaplGlyphDocs = {
                             "description": "r is the result of applying F to the disclose of \\[x and\\] y, only if they're scalars.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/on_contents",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "On Contents",
+                    "description": "r is the result of applying F to the disclose of \\[x and\\] y, only if they're scalars.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "On Contents",
                     "description": "r is the result of applying F to the disclose of \\[x and\\] y, only if they're scalars.",
                     "example": ""
@@ -753,10 +778,15 @@ export const tinyaplGlyphDocs = {
                             "description": "r is the result of calling F on \\[x and\\] y, and then enclosing the output: r←[x] ⊂∘F y.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/boxed",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Boxed",
+                    "description": "r is the result of calling F on \\[x and\\] y, and then enclosing the output: r←[x] ⊂∘F y.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Boxed",
                     "description": "r is the result of calling F on \\[x and\\] y, and then enclosing the output: r←[x] ⊂∘F y.",
                     "example": ""
@@ -879,10 +909,15 @@ export const tinyaplGlyphDocs = {
                             "description": "If x is not provided, r is F y; if x is provided, r is x G y.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/valences",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Valences",
+                    "description": "If x is not provided, r is F y; if x is provided, r is x G y.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Valences",
                     "description": "If x is not provided, r is F y; if x is provided, r is x G y.",
                     "example": ""
@@ -1086,10 +1121,15 @@ export const tinyaplGlyphDocs = {
                             "description": "If x is not provided, r is y F (G y); if x is provided, r is x F (x G y).",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/right_fork",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Right Fork",
+                    "description": "If x is not provided, r is y F (G y); if x is provided, r is x F (x G y).",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Right Fork",
                     "description": "If x is not provided, r is y F (G y); if x is provided, r is x F (x G y).",
                     "example": ""
@@ -1106,10 +1146,15 @@ export const tinyaplGlyphDocs = {
                             "description": "If x is not provided, r is (F y) G y; if x is provided, r is (x F y) G y.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/left_fork",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Left Fork",
+                    "description": "If x is not provided, r is (F y) G y; if x is provided, r is (x F y) G y.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Left Fork",
                     "description": "If x is not provided, r is (F y) G y; if x is provided, r is (x F y) G y.",
                     "example": ""
@@ -1159,7 +1204,7 @@ export const tinyaplGlyphDocs = {
                             "description": "If x is not provided, r is F (G y); if x is provided, r is F (x G y).",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/atop",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     },
                     {
                             "name": "Bind",
@@ -1410,10 +1455,15 @@ export const tinyaplGlyphDocs = {
                             "description": "F is a function that either accepts boolean vectors and returns a scalar, or both accepts boolean vectors and returns a number vector and accepts boolean scalars and returns a boolean scalar; applies to simple scalars of x and y which are integers.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/bitwise",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Bitwise",
+                    "description": "F is a function that either accepts boolean vectors and returns a scalar, or both accepts boolean vectors and returns a number vector and accepts boolean scalars and returns a boolean scalar; applies to simple scalars of x and y which are integers.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Bitwise",
                     "description": "F is a function that either accepts boolean vectors and returns a scalar, or both accepts boolean vectors and returns a number vector and accepts boolean scalars and returns a boolean scalar; applies to simple scalars of x and y which are integers.",
                     "example": ""
@@ -1429,15 +1479,12 @@ export const tinyaplGlyphDocs = {
                             "pattern": "r←∻",
                             "description": "r is the empty dictionary, ⟨:⟩.",
                             "example": "",
-                            "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/empty_dictionary",
-                            "valence": "monad"
+                            "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/empty_dictionary"
                     }
             ],
-            "monad": {
-                    "name": "Empty Dictionary",
-                    "description": "r is the empty dictionary, ⟨:⟩.",
-                    "example": ""
-            }
+            "name": "Empty Dictionary",
+            "description": "r is the empty dictionary, ⟨:⟩.",
+            "example": ""
     },
     "≈": {
             "glyph": "≈",
@@ -1450,10 +1497,15 @@ export const tinyaplGlyphDocs = {
                             "description": "tolerance is [x]Gy or m. F is called with comparison tolerance tolerance: r←[x]F⦋\"tolerance\":[x]{Gm}⫤y⦌y.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/approximate",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Approximate",
+                    "description": "tolerance is [x]Gy or m. F is called with comparison tolerance tolerance: r←[x]F⦋\"tolerance\":[x]{Gm}⫤y⦌y.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Approximate",
                     "description": "tolerance is [x]Gy or m. F is called with comparison tolerance tolerance: r←[x]F⦋\"tolerance\":[x]{Gm}⫤y⦌y.",
                     "example": ""
@@ -1856,10 +1908,15 @@ export const tinyaplGlyphDocs = {
                             "description": "r is y.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/right",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Right",
+                    "description": "r is y.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Right",
                     "description": "r is y.",
                     "example": ""
@@ -1876,10 +1933,15 @@ export const tinyaplGlyphDocs = {
                             "description": "If x is provided, r is x; otherwise r is y.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/left",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Left",
+                    "description": "If x is provided, r is x; otherwise r is y.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Left",
                     "description": "If x is provided, r is x; otherwise r is y.",
                     "example": ""
@@ -1896,10 +1958,15 @@ export const tinyaplGlyphDocs = {
                             "description": "If x is not provided, it defaults to the scalar 2.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/encode",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Encode",
+                    "description": "If x is not provided, it defaults to the scalar 2.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Encode",
                     "description": "If x is not provided, it defaults to the scalar 2.",
                     "example": ""
@@ -1916,10 +1983,15 @@ export const tinyaplGlyphDocs = {
                             "description": "If x is not provided, it defaults to the scalar 2. If x is a scalar, it is reshaped to the shape of y. Operates on vectors of x and y. The vector y is interpreted in the mixed base defined by x, which is read as a list of weights: each value of y is multiplied with the corresponding value from ⌽×/↟¯1↓1⍪⌽x and summed. Supports the backward extra argument, which reverses the vectors of y before d...",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/decode",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Decode",
+                    "description": "If x is not provided, it defaults to the scalar 2. If x is a scalar, it is reshaped to the shape of y. Operates on vectors of x and y. The vector y is interpreted in the mixed base defined by x, which is read as a list of weights: each value of y is multiplied with the corresponding value from ⌽×/↟¯1↓1⍪⌽x and summed. Supports the backward extra argument, which reverses the vectors of y before d...",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Decode",
                     "description": "If x is not provided, it defaults to the scalar 2. If x is a scalar, it is reshaped to the shape of y. Operates on vectors of x and y. The vector y is interpreted in the mixed base defined by x, which is read as a list of weights: each value of y is multiplied with the corresponding value from ⌽×/↟¯1↓1⍪⌽x and summed. Supports the backward extra argument, which reverses the vectors of y before d...",
                     "example": ""
@@ -1936,10 +2008,15 @@ export const tinyaplGlyphDocs = {
                             "description": "If x is not provided, r is G y; if x is provided, r is x G y.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/dex",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Dex",
+                    "description": "If x is not provided, r is G y; if x is provided, r is x G y.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Dex",
                     "description": "If x is not provided, r is G y; if x is provided, r is x G y.",
                     "example": ""
@@ -2062,10 +2139,15 @@ export const tinyaplGlyphDocs = {
                             "description": "If x is not provided, r is (F y) G y; if x is provided, r is (F x) G y.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/left_hook",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Left Hook",
+                    "description": "If x is not provided, r is (F y) G y; if x is provided, r is (F x) G y.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Left Hook",
                     "description": "If x is not provided, r is (F y) G y; if x is provided, r is (F x) G y.",
                     "example": ""
@@ -2217,10 +2299,15 @@ export const tinyaplGlyphDocs = {
                             "description": "r is the result of applying F to simple scalars of \\[x and\\] y: r←[x] F⍥0 y",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/on_simple_scalars",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "On Simple Scalars",
+                    "description": "r is the result of applying F to simple scalars of \\[x and\\] y: r←[x] F⍥0 y",
+                    "example": ""
+            },
+            "monad": {
                     "name": "On Simple Scalars",
                     "description": "r is the result of applying F to simple scalars of \\[x and\\] y: r←[x] F⍥0 y",
                     "example": ""
@@ -2257,7 +2344,7 @@ export const tinyaplGlyphDocs = {
                             "description": "If x is provided, let k be the major cells of x and v be the major cells of y; if x is not provided, let k be the major cells of y and v be ⍳≢y.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/key",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     },
                     {
                             "name": "Key With Vocabulary",
@@ -2265,10 +2352,15 @@ export const tinyaplGlyphDocs = {
                             "description": "",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/key_vocabulary",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Key",
+                    "description": "If x is provided, let k be the major cells of x and v be the major cells of y; if x is not provided, let k be the major cells of y and v be ⍳≢y.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Key",
                     "description": "If x is provided, let k be the major cells of x and v be the major cells of y; if x is not provided, let k be the major cells of y and v be ⍳≢y.",
                     "example": ""
@@ -2412,7 +2504,7 @@ export const tinyaplGlyphDocs = {
                             "description": "x must be a vector of naturals, and each item must be at most the rank of y. If x is not provided, it is set to ¯1.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/transpose",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "monad": {
@@ -2543,7 +2635,7 @@ export const tinyaplGlyphDocs = {
                             "description": "If x is not provided, r is G (F y); if x is provided, r is G (x F y).",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/reverse_atop",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     },
                     {
                             "name": "Reverse Bind",
@@ -2576,7 +2668,7 @@ export const tinyaplGlyphDocs = {
                             "description": "Exactly one of the arguments is an array and exactly one of the arguments is a function. If x is provided, r is x A y, where A is the function operand. If x is not provided, if n is provided, r is y G n; if m is provided, r is m F y.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/default_reverse_bind",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     },
                     {
                             "name": "Reverse Over",
@@ -2584,10 +2676,15 @@ export const tinyaplGlyphDocs = {
                             "description": "If x is not provided, r is G (F y); if x is provided, r is (F x) G (F y).",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/reverse_over",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Default Reverse Bind",
+                    "description": "Exactly one of the arguments is an array and exactly one of the arguments is a function. If x is provided, r is x A y, where A is the function operand. If x is not provided, if n is provided, r is y G n; if m is provided, r is m F y.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Default Reverse Bind",
                     "description": "Exactly one of the arguments is an array and exactly one of the arguments is a function. If x is provided, r is x A y, where A is the function operand. If x is not provided, if n is provided, r is y G n; if m is provided, r is m F y.",
                     "example": ""
@@ -2603,23 +2700,19 @@ export const tinyaplGlyphDocs = {
                             "pattern": "r←⍞",
                             "description": "A line of input is read. r is that line, as a character vector.",
                             "example": "",
-                            "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/character_input",
-                            "valence": "monad"
+                            "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/character_input"
                     },
                     {
                             "name": "Standard Error",
                             "pattern": "⍞←y",
                             "description": "y is printed to standard error without a newline.",
                             "example": "",
-                            "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/standard_error",
-                            "valence": "monad"
+                            "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/standard_error"
                     }
             ],
-            "monad": {
-                    "name": "Character Input",
-                    "description": "A line of input is read. r is that line, as a character vector.",
-                    "example": ""
-            }
+            "name": "Character Input",
+            "description": "A line of input is read. r is that line, as a character vector.",
+            "example": ""
     },
     "⍟": {
             "glyph": "⍟",
@@ -2665,10 +2758,15 @@ export const tinyaplGlyphDocs = {
                             "description": "G is a structural monadic function, i.e. a function that only reorders the argument without changing or depending on the elements' values, except for their ordering. r is the result of applying G, calling \\[x∘\\]F, or n⍨ on the reordered elements and then undo the reordering. If the result of F/n⍨ is scalar, the result is repeated for all substituted elements of the result.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/under",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Under",
+                    "description": "G is a structural monadic function, i.e. a function that only reorders the argument without changing or depending on the elements' values, except for their ordering. r is the result of applying G, calling \\[x∘\\]F, or n⍨ on the reordered elements and then undo the reordering. If the result of F/n⍨ is scalar, the result is repeated for all substituted elements of the result.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Under",
                     "description": "G is a structural monadic function, i.e. a function that only reorders the argument without changing or depending on the elements' values, except for their ordering. r is the result of applying G, calling \\[x∘\\]F, or n⍨ on the reordered elements and then undo the reordering. If the result of F/n⍨ is scalar, the result is repeated for all substituted elements of the result.",
                     "example": ""
@@ -2685,7 +2783,7 @@ export const tinyaplGlyphDocs = {
                             "description": "If m is positive, r is the result of calling \\[x∘\\]F m times, starting from y. If m is negative, r is the result of calling \\[x∘\\]F˝ -m times, starting from y.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/repeat",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     },
                     {
                             "name": "Until",
@@ -2693,10 +2791,15 @@ export const tinyaplGlyphDocs = {
                             "description": "r is the result of calling \\[x∘\\]F on y until G called with the result of the last two executions is 1, starting with y.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/until",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Repeat",
+                    "description": "If m is positive, r is the result of calling \\[x∘\\]F m times, starting from y. If m is negative, r is the result of calling \\[x∘\\]F˝ -m times, starting from y.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Repeat",
                     "description": "If m is positive, r is the result of calling \\[x∘\\]F m times, starting from y. If m is negative, r is the result of calling \\[x∘\\]F˝ -m times, starting from y.",
                     "example": ""
@@ -2713,10 +2816,15 @@ export const tinyaplGlyphDocs = {
                             "description": "m must be a 1-, 2-, or 3-element integer vector. Define three numbers a, b and c: if m is ⟨d⟩, a, b, and c are d; if m is ⟨d⋄e⟩, a and c are e, and b is d; if m is ⟨d⋄e⋄f⟩, a is d, b is e and c is f.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/at_rank",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "At Rank",
+                    "description": "m must be a 1-, 2-, or 3-element integer vector. Define three numbers a, b and c: if m is ⟨d⟩, a, b, and c are d; if m is ⟨d⋄e⟩, a and c are e, and b is d; if m is ⟨d⋄e⋄f⟩, a is d, b is e and c is f.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "At Rank",
                     "description": "m must be a 1-, 2-, or 3-element integer vector. Define three numbers a, b and c: if m is ⟨d⟩, a, b, and c are d; if m is ⟨d⋄e⟩, a and c are e, and b is d; if m is ⟨d⋄e⋄f⟩, a is d, b is e and c is f.",
                     "example": ""
@@ -2733,10 +2841,15 @@ export const tinyaplGlyphDocs = {
                             "description": "m must be a 1-, 2-, or 3-element integer vector. Define three numbers a, b and c: if m is ⟨d⟩, a, b, and c are d; if m is ⟨d⋄e⟩, a and c are e, and b is d; if m is ⟨d⋄e⋄f⟩, a is d, b is e and c is f.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/at_depth",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "At Depth",
+                    "description": "m must be a 1-, 2-, or 3-element integer vector. Define three numbers a, b and c: if m is ⟨d⟩, a, b, and c are d; if m is ⟨d⋄e⟩, a and c are e, and b is d; if m is ⟨d⋄e⋄f⟩, a is d, b is e and c is f.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "At Depth",
                     "description": "m must be a 1-, 2-, or 3-element integer vector. Define three numbers a, b and c: if m is ⟨d⟩, a, b, and c are d; if m is ⟨d⋄e⟩, a and c are e, and b is d; if m is ⟨d⋄e⋄f⟩, a is d, b is e and c is f.",
                     "example": ""
@@ -2794,7 +2907,7 @@ export const tinyaplGlyphDocs = {
                             "description": "r is n.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/constant",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     },
                     {
                             "name": "Duplicate",
@@ -2860,10 +2973,15 @@ export const tinyaplGlyphDocs = {
                             "description": "G is a monadic function with a contextual under. r is the result of applying G storing context, calling \\[x∘\\]F, or n⍨ on the result and then undoing G with the context.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/contextual_under",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Contextual Under",
+                    "description": "G is a monadic function with a contextual under. r is the result of applying G storing context, calling \\[x∘\\]F, or n⍨ on the result and then undoing G with the context.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Contextual Under",
                     "description": "G is a monadic function with a contextual under. r is the result of applying G storing context, calling \\[x∘\\]F, or n⍨ on the result and then undoing G with the context.",
                     "example": ""
@@ -2879,15 +2997,12 @@ export const tinyaplGlyphDocs = {
                             "pattern": "r←⍬",
                             "description": "r is the empty vector, ⟨⟩.",
                             "example": "",
-                            "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/empty_vector",
-                            "valence": "monad"
+                            "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/empty_vector"
                     }
             ],
-            "monad": {
-                    "name": "Empty Vector",
-                    "description": "r is the empty vector, ⟨⟩.",
-                    "example": ""
-            }
+            "name": "Empty Vector",
+            "description": "r is the empty vector, ⟨⟩.",
+            "example": ""
     },
     "⍮": {
             "glyph": "⍮",
@@ -2933,10 +3048,10 @@ export const tinyaplGlyphDocs = {
                             "description": "r is the result of the scalar application of the nor function, $b \\overline\\lor c$.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/nor",
-                            "valence": "monad"
+                            "valence": "dyad"
                     }
             ],
-            "monad": {
+            "dyad": {
                     "name": "Nor",
                     "description": "r is the result of the scalar application of the nor function, $b \\overline\\lor c$.",
                     "example": ""
@@ -2953,10 +3068,10 @@ export const tinyaplGlyphDocs = {
                             "description": "r is the result of the scalar application of the nand function, $b \\overline\\land c$.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/nand",
-                            "valence": "monad"
+                            "valence": "dyad"
                     }
             ],
-            "monad": {
+            "dyad": {
                     "name": "Nand",
                     "description": "r is the result of the scalar application of the nand function, $b \\overline\\land c$.",
                     "example": ""
@@ -3092,10 +3207,15 @@ export const tinyaplGlyphDocs = {
                             "description": "Run \\[x\\]F y. If it succeeds, r is its result; otherwise r is \\[x\\]G y.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/catch",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Catch",
+                    "description": "Run \\[x\\]F y. If it succeeds, r is its result; otherwise r is \\[x\\]G y.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Catch",
                     "description": "Run \\[x\\]F y. If it succeeds, r is its result; otherwise r is \\[x\\]G y.",
                     "example": ""
@@ -3111,23 +3231,19 @@ export const tinyaplGlyphDocs = {
                             "pattern": "r←⎕",
                             "description": "A line of input is read. r is the result of evaluating that line.",
                             "example": "",
-                            "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/array_input",
-                            "valence": "monad"
+                            "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/array_input"
                     },
                     {
                             "name": "Standard Output",
                             "pattern": "⎕←y",
                             "description": "y is printed to standard output with a newline.",
                             "example": "",
-                            "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/standard_output",
-                            "valence": "monad"
+                            "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/standard_output"
                     }
             ],
-            "monad": {
-                    "name": "Array Input",
-                    "description": "A line of input is read. r is the result of evaluating that line.",
-                    "example": ""
-            }
+            "name": "Array Input",
+            "description": "A line of input is read. r is the result of evaluating that line.",
+            "example": ""
     },
     "⑴": {
             "glyph": "⑴",
@@ -3140,10 +3256,15 @@ export const tinyaplGlyphDocs = {
                             "description": "F is called with index origin 1: r←[x]F⦋\"origin\":1⦌y.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/origin_one",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Origin One",
+                    "description": "F is called with index origin 1: r←[x]F⦋\"origin\":1⦌y.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Origin One",
                     "description": "F is called with index origin 1: r←[x]F⦋\"origin\":1⦌y.",
                     "example": ""
@@ -3160,7 +3281,7 @@ export const tinyaplGlyphDocs = {
                             "description": "Exactly one of the arguments is an array and exactly one of the arguments is a function. If x is provided, r is x A y, where A is the function operand. If x is not provided, if n is provided, r is n G y; if m is provided, r is y F m.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/default_bind",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     },
                     {
                             "name": "Over",
@@ -3168,10 +3289,15 @@ export const tinyaplGlyphDocs = {
                             "description": "If x is not provided, r is F (G y); if x is provided, r is (G x) F (G y).",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/over",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Default Bind",
+                    "description": "Exactly one of the arguments is an array and exactly one of the arguments is a function. If x is provided, r is x A y, where A is the function operand. If x is not provided, if n is provided, r is n G y; if m is provided, r is y F m.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Default Bind",
                     "description": "Exactly one of the arguments is an array and exactly one of the arguments is a function. If x is provided, r is x A y, where A is the function operand. If x is not provided, if n is provided, r is n G y; if m is provided, r is y F m.",
                     "example": ""
@@ -3188,10 +3314,15 @@ export const tinyaplGlyphDocs = {
                             "description": "r is the result of applying F to scalars of \\[x and\\] y: r←[x] F⍤0 y. Supports the fill extra argument, which is used to pad the results of F to have matching shape.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/on_scalars",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "On Scalars",
+                    "description": "r is the result of applying F to scalars of \\[x and\\] y: r←[x] F⍤0 y. Supports the fill extra argument, which is used to pad the results of F to have matching shape.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "On Scalars",
                     "description": "r is the result of applying F to scalars of \\[x and\\] y: r←[x] F⍤0 y. Supports the fill extra argument, which is used to pad the results of F to have matching shape.",
                     "example": ""
@@ -3208,10 +3339,15 @@ export const tinyaplGlyphDocs = {
                             "description": "r is the result of applying F to major cells of \\[x and\\] y: r←[x] F⍤¯1 y. Supports the fill extra argument, which is used to pad the results of F to have matching shape.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/on_cells",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "On Cells",
+                    "description": "r is the result of applying F to major cells of \\[x and\\] y: r←[x] F⍤¯1 y. Supports the fill extra argument, which is used to pad the results of F to have matching shape.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "On Cells",
                     "description": "r is the result of applying F to major cells of \\[x and\\] y: r←[x] F⍤¯1 y. Supports the fill extra argument, which is used to pad the results of F to have matching shape.",
                     "example": ""
@@ -3228,10 +3364,15 @@ export const tinyaplGlyphDocs = {
                             "description": "If x is not provided, r is y F (G y); if x is provided, r is x F (G y).",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/right_hook",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Right Hook",
+                    "description": "If x is not provided, r is y F (G y); if x is provided, r is x F (G y).",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Right Hook",
                     "description": "If x is not provided, r is y F (G y); if x is provided, r is x F (G y).",
                     "example": ""
@@ -3248,10 +3389,15 @@ export const tinyaplGlyphDocs = {
                             "description": "F is called backwards: r←[x]F⦋\"backward\":1⦌y.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/backward",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Backward",
+                    "description": "F is called backwards: r←[x]F⦋\"backward\":1⦌y.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Backward",
                     "description": "F is called backwards: r←[x]F⦋\"backward\":1⦌y.",
                     "example": ""
@@ -3268,10 +3414,15 @@ export const tinyaplGlyphDocs = {
                             "description": "r is F y.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/on_right",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "On Right",
+                    "description": "r is F y.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "On Right",
                     "description": "r is F y.",
                     "example": ""
@@ -3288,10 +3439,15 @@ export const tinyaplGlyphDocs = {
                             "description": "If x is provided, r is F x; otherwise r is F y.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/on_left",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "On Left",
+                    "description": "If x is provided, r is F x; otherwise r is F y.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "On Left",
                     "description": "If x is provided, r is F x; otherwise r is F y.",
                     "example": ""
@@ -3328,10 +3484,15 @@ export const tinyaplGlyphDocs = {
                             "description": "x must be a scalar natural. y must be a character vector. If x is not provided, it defaults to 1.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/raise",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Raise",
+                    "description": "x must be a scalar natural. y must be a character vector. If x is not provided, it defaults to 1.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Raise",
                     "description": "x must be a scalar natural. y must be a character vector. If x is not provided, it defaults to 1.",
                     "example": ""
@@ -3434,10 +3595,15 @@ export const tinyaplGlyphDocs = {
                             "description": "If x is not provided, r is F y; if x is provided, r is x F y.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/lev",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Lev",
+                    "description": "If x is not provided, r is F y; if x is provided, r is x F y.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Lev",
                     "description": "If x is not provided, r is F y; if x is provided, r is x F y.",
                     "example": ""
@@ -3454,10 +3620,15 @@ export const tinyaplGlyphDocs = {
                             "description": "If x is not provided, r is F y; if x is provided, r is x F y.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/ident",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Ident",
+                    "description": "If x is not provided, r is F y; if x is provided, r is x F y.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Ident",
                     "description": "If x is not provided, r is F y; if x is provided, r is x F y.",
                     "example": ""
@@ -3474,10 +3645,15 @@ export const tinyaplGlyphDocs = {
                             "description": "fill is [x]Gy or m. F is called with fill fill: r←[x]F⦋\"fill\":[x]{Gm}⫤y⦌y.",
                             "example": "",
                             "docUrl": "https://beta.tinyapl.rubenverg.com/docs/primitive/fill",
-                            "valence": "dyad"
+                            "valence": "ambivalent"
                     }
             ],
             "dyad": {
+                    "name": "Fill",
+                    "description": "fill is [x]Gy or m. F is called with fill fill: r←[x]F⦋\"fill\":[x]{Gm}⫤y⦌y.",
+                    "example": ""
+            },
+            "monad": {
                     "name": "Fill",
                     "description": "fill is [x]Gy or m. F is called with fill fill: r←[x]F⦋\"fill\":[x]{Gm}⫤y⦌y.",
                     "example": ""
