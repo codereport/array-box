@@ -156,13 +156,18 @@ test('a timeout terminates the real VM and the next evaluation recovers', async 
     await page.evaluate(async () => {
         await window.aplWasm.reset();
         const { createAplRunner } = await import('/src/apl-runner.js');
-        window.aplWasm = createAplRunner({ timeoutMs: 500 });
+        // Use the production deadline for both cancellation and recovery. A
+        // 500 ms override can also time out normal VM I/O on shared CI hosts.
+        window.aplWasm = createAplRunner();
     });
     const result = await evaluate('⎕DL 20');
     assert.equal(result.success, false);
     assert.match(result.output, /timed out/);
     assert.equal(await page.evaluate(() => window.aplWasm.isReady()), false);
-    assert.equal((await evaluate('6+7')).output, '13');
+    const recovered = await evaluate('6+7');
+    assert.equal(recovered.success, true, recovered.output);
+    assert.equal(recovered.output, '13');
+    assert.equal(await page.evaluate(() => window.aplWasm.isReady()), true);
 });
 
 test('static hosting becomes isolated through a service worker and runs Dyalog', async () => {
