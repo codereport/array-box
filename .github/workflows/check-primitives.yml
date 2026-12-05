@@ -34,11 +34,19 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
           cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
+
+      - uses: actions/cache@v4
+        with:
+          path: wasm/apl
+          key: browser-apl-${{ hashFiles('scripts/apl-runtime-lock.json', 'package-lock.json') }}
+
+      - name: Prepare browser Dyalog
+        run: npm run setup:apl
 
       - name: Run primitive tests
         run: node tests/run-tests.js

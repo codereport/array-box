@@ -143,7 +143,7 @@ npm run serve:local
 Open the printed localhost address. APL starts on its first evaluation; no
 local Dyalog installation, APL server, or tunnel is needed. The optional
 server manager (`node servers/server-manager.cjs`) provides the dashboard,
-short permalinks, and the legacy hosted APL runner.
+short permalinks, and optional execution statistics.
 
 ### Browser Dyalog APL
 
@@ -182,14 +182,6 @@ Range requests with stable ETags, as GitHub Pages does. Generated files are
 not committed. `npm run test:apl` runs real Chromium VM checks, including
 static hosting without isolation headers, error recovery, and timeouts.
 
-To use the previous APL backend, set `ArrayBoxConfig.APL_RUNTIME = 'server'`
-in `config.local.js` (or change `config.js` for a deployment), then start
-`node servers/apl-server.cjs 8081 --no-sandbox`. That path requires a local
-[Dyalog 21.0 Unicode installation](https://www.dyalog.com/download-zone.htm?p=download).
-On Linux, ArrayBox checks `dyalog` on `PATH`, then
-`/opt/mdyalog/21.0/64/unicode/mapl`, with older and `~/dyalog/mapl`
-installations as fallbacks.
-
 ### Optional backend services
 
 Run `npm run serve:public` to start the backend, API gateway, and a Cloudflare
@@ -203,16 +195,15 @@ deployment left only generated tunnel URL commits unpublished, the next launch
 creates a fresh URL and retries the push. Other unpublished changes must be
 synchronized with the upstream branch before automatic deployment.
 
-The dashboard checks availability every 15 seconds. **APL** describes the
-optional backend runner and turns green only when
-both the local APL server and the published website's APL health route respond
-successfully, so a disconnected tunnel turns it red even if Dyalog is running.
-**Site** also checks that `arraybox.dev/config.js` matches the local `config.js`
-and that the public metrics route is healthy. **Live** describes the dashboard's
-statistics connection. Hover over a server indicator for the specific failure;
-a timed-out dashboard health request marks availability as unconfirmed. For a
-different public deployment, set `ARRAYBOX_PUBLIC_CONFIG_URL` before starting the
-server manager.
+The dashboard checks availability every 15 seconds. **Link** checks the local
+permalink service. **Site** checks that `arraybox.dev/config.js` matches the
+local `config.js` and that the public metrics route is healthy. **Live**
+describes the dashboard's statistics connection. Interpreter execution runs
+in each visitor's browser and is independent of these backend checks.
+Hover over a service indicator for its failure details. For another public
+deployment, set `ARRAYBOX_PUBLIC_CONFIG_URL` before starting the server manager.
+The backend host needs Node.js and the npm dependencies; Dyalog and Docker
+are not required to run these services.
 
 **Note:** 
 - **BQN**, **Uiua**, **J**, **Kap**, and **TinyAPL** run entirely in the browser (no server required)
@@ -220,32 +211,7 @@ server manager.
   - J uses WASM for client-side execution
   - Kap uses Kotlin/JS for client-side execution
   - TinyAPL and Uiua use WASM for client-side execution
-- **APL** runs Dyalog in the browser via unkernel by default; the local/hosted
-  server is available with `APL_RUNTIME: 'server'`.
-
-## Docker Sandbox Mode (Recommended for Shared Use)
-
-For the optional hosted APL runner, you can run the APL server in a Docker container
-with strict isolation. The container mounts the host's Dyalog installation;
-it does not download an interpreter. Restart the backend after upgrading
-Dyalog so its warm containers use the new installation.
-
-```bash
-# Build the APL sandbox image (one-time setup)
-cd docker && ./build.sh
-
-# Run with sandbox mode enabled
-node servers/server-manager.cjs --sandbox
-```
-
-**Sandbox security features:**
-- Read-only filesystem
-- No network access
-- CPU and memory limits
-- Unprivileged user
-- 10-second execution timeout
-- Process limits
-- Application-level sandboxing via Safe3.dyalog (token whitelisting)
+- **APL** runs Dyalog entirely in the browser via unkernel.
 
 ## Using as a Library
 
@@ -383,15 +349,12 @@ array-box/
 │   ├── j/                     # J WASM build
 │   └── uiua_wasm.*            # Uiua WASM build
 ├── servers/
-│   ├── server-manager.cjs     # Main orchestrator (starts APL, permalink, dashboard)
-│   ├── apl-server.cjs         # APL language server (Dyalog)
+│   ├── server-manager.cjs     # Starts metrics, permalink, and dashboard services
 │   ├── permalink-server.cjs   # Permalink and OG meta server
 │   ├── dashboard-server.cjs   # Real-time usage statistics dashboard
 │   ├── api-gateway.cjs        # Reverse proxy for remote deployment
 │   ├── og-generator.cjs       # Open Graph preview image generator
-│   ├── sandbox.cjs            # Docker sandbox execution runner (APL)
 │   └── stats.cjs              # Usage stats persistence
-├── docker/                    # Dockerfile for sandboxed APL execution
 ├── scripts/                   # Build, update, and doc scraping scripts
 ├── storage/                   # Permalinks and OG image storage
 ├── config.js                  # Backend URL configuration (local vs remote)

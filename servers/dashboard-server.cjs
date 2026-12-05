@@ -725,10 +725,6 @@ const dashboardHTML = `<!DOCTYPE html>
                 <span class="text">Connecting...</span>
             </div>
             <div class="server-indicators" id="serverIndicators">
-                <div class="server-indicator" id="srv-apl" title="APL availability: local server and public website route">
-                    <span class="srv-dot"></span>
-                    <span>APL</span>
-                </div>
                 <div class="server-indicator" id="srv-permalink" title="Permalink Server (port 8084)">
                     <span class="srv-dot"></span>
                     <span>Link</span>
@@ -1391,14 +1387,13 @@ const dashboardHTML = `<!DOCTYPE html>
                     if (info.status === 'down') anyDown = true;
                 }
                 const siteOnlyDown = data.site?.status === 'down'
-                    && data.apl?.status === 'up'
                     && data.permalink?.status === 'up';
                 document.body.classList.toggle('site-only-down', siteOnlyDown);
                 document.body.classList.toggle('server-down', anyDown && !siteOnlyDown);
             } catch (error) {
                 document.body.classList.remove('site-only-down');
                 document.body.classList.add('server-down');
-                for (const key of ['apl', 'permalink', 'site']) {
+                for (const key of ['permalink', 'site']) {
                     const el = document.getElementById('srv-' + key);
                     if (el) {
                         el.className = 'server-indicator down';
@@ -1831,7 +1826,7 @@ const server = http.createServer((req, res) => {
         return;
     }
 
-    // Record evaluation (called from server-manager proxy)
+    // Record evaluation (called from client execution logging)
     if (req.method === 'POST' && req.url === '/eval') {
         let body = '';
         req.on('data', chunk => body += chunk.toString());

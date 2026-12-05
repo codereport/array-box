@@ -1,21 +1,15 @@
 #!/usr/bin/env node
 /**
  * Array Box Server Manager
- * Launches APL and J servers with a terminal dashboard
+ * Launches optional metrics, permalink, and dashboard services
  * 
- * Usage: node server-manager.js
+ * Usage: node servers/server-manager.cjs
  */
 
 const { spawn } = require('child_process');
 const path = require('path');
 const readline = require('readline');
 const stats = require('./stats.cjs');
-
-// Check for sandbox mode
-const SANDBOX_MODE = process.argv.includes('--sandbox');
-if (SANDBOX_MODE) {
-    console.log('[Server Manager] Sandbox mode enabled - servers will run code in Docker containers');
-}
 
 // ANSI escape codes for styling
 const ansi = {
@@ -123,18 +117,18 @@ const servers = {
         executable: 'Kotlin/JS'
     },
     apl: {
-        name: 'APL Server',
-        script: 'apl-server.cjs',
-        port: 8081,
+        name: 'APL (client)',
+        script: null,
+        port: null,
         color: ansi.magenta,
         symbol: 'APL',
         process: null,
-        status: 'stopped',
+        status: 'browser',
         requests: 0,
         errors: 0,
         lastRequest: null,
         startTime: null,
-        executable: null
+        executable: 'Dyalog / unkernel'
     },
     permalink: {
         name: 'Permalink',
@@ -162,7 +156,7 @@ const requestLog = [];
 // Dashboard state
 let dashboardInterval = null;
 const startTime = Date.now();
-const proxies = [];
+const httpServers = [];
 
 // Format uptime
 function formatUptime(ms) {
@@ -353,226 +347,6 @@ function renderDashboard() {
     process.stdout.write(output);
 }
 
-// Start a server
-function startServer(key) {
-    const server = servers[key];
-    server.status = 'starting';
-    
-    const scriptPath = path.join(__dirname, server.script);
-    
-    const proc = spawn('node', [scriptPath, server.port.toString()], {
-        stdio: ['ignore', 'pipe', 'pipe'],
-        cwd: __dirname
-    });
-    
-    server.process = proc;
-    
-    // Handle stdout
-    proc.stdout.on('data', (data) => {
-        const text = data.toString();
-        
-        // Check for executable info
-        const execMatch = text.match(/Using (J|APL) executable: (.+)/);
-        if (execMatch) {
-            server.executable = execMatch[2].trim();
-        }
-        
-        // Check for server started
-        if (text.includes('Server running on')) {
-            server.status = 'running';
-            server.startTime = Date.now();
-            renderDashboard();
-        }
-    });
-    
-    // Handle stderr
-    proc.stderr.on('data', (data) => {
-        const text = data.toString();
-        // Log errors but don't crash
-        if (text.includes('Error')) {
-            server.errors++;
-        }
-    });
-    
-    // Handle exit
-    proc.on('close', (code) => {
-        server.status = 'stopped';
-        server.process = null;
-        renderDashboard();
-    });
-    
-    proc.on('error', (err) => {
-        server.status = 'error';
-        renderDashboard();
-    });
-}
-
-// Create proxy server to intercept requests
-function createProxyServer(targetKey) {
-    const http = require('http');
-    const server = servers[targetKey];
-    const proxyPort = server.port;
-    
-    // Change the actual server port
-    const actualPort = proxyPort + 100; // e.g., 8180 for J, 8181 for APL
-    
-    return { proxyPort, actualPort };
-}
-
-// Modified: Start servers with request logging via wrapper
-function startServerWithLogging(key) {
-    const server = servers[key];
-    server.status = 'starting';
-    
-    const scriptPath = path.join(__dirname, server.script);
-    
-    const proc = spawn('node', [scriptPath, server.port.toString()], {
-        stdio: ['ignore', 'pipe', 'pipe'],
-        cwd: __dirname
-    });
-    
-    server.process = proc;
-    
-    let buffer = '';
-    
-    // Handle stdout
-    proc.stdout.on('data', (data) => {
-        const text = data.toString();
-        buffer += text;
-        
-        // Check for executable info
-        const execMatch = text.match(/Using (J|APL) executable: (.+)/);
-        if (execMatch) {
-            server.executable = execMatch[2].trim();
-        }
-        
-        // Check for server started
-        if (text.includes('Server running on')) {
-            server.status = 'running';
-            server.startTime = Date.now();
-            renderDashboard();
-        }
-    });
-    
-    // Handle stderr  
-    proc.stderr.on('data', (data) => {
-        const text = data.toString();
-        if (text.includes('Error') || text.includes('error')) {
-            server.errors++;
-            renderDashboard();
-        }
-    });
-    
-    // Handle exit
-    proc.on('close', (code) => {
-        server.status = 'stopped';
-        server.process = null;
-        renderDashboard();
-    });
-    
-    proc.on('error', (err) => {
-        server.status = 'error';
-        renderDashboard();
-    });
-}
-
-// Create a request logger proxy
-function createLoggerProxy(targetKey, targetPort, proxyPort) {
-    const http = require('http');
-    const server = servers[targetKey];
-    
-    const proxy = http.createServer((req, res) => {
-        // Handle CORS preflight
-        res.setHeader('Access-Control-Allow-Origin', '*');
-        res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-        res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-        
-        if (req.method === 'OPTIONS') {
-            res.writeHead(200);
-            res.end();
-            return;
-        }
-        
-        const startTime = Date.now();
-        let body = '';
-        
-        req.on('data', chunk => {
-            body += chunk.toString();
-        });
-        
-        req.on('end', () => {
-            // Parse the code from the request
-            let code = '';
-            try {
-                const data = JSON.parse(body);
-                code = data.code || '';
-            } catch (e) {}
-            
-            // Forward the request
-            const options = {
-                hostname: 'localhost',
-                port: targetPort,
-                path: req.url,
-                method: req.method,
-                headers: { ...req.headers }
-            };
-            
-            const proxyReq = http.request(options, (proxyRes) => {
-                const duration = Date.now() - startTime;
-                
-                let responseBody = '';
-                proxyRes.on('data', chunk => {
-                    responseBody += chunk.toString();
-                });
-                
-                proxyRes.on('end', () => {
-                    let success = true;
-                    try {
-                        const result = JSON.parse(responseBody);
-                        success = result.success !== false;
-                    } catch (e) {}
-                    
-                    // Log the request
-                    if (req.url === '/eval' && req.method === 'POST') {
-                        logRequest(targetKey, 'eval', code, success, duration);
-                    }
-                    
-                    // Send response back to client
-                    res.writeHead(proxyRes.statusCode, {
-                        'Content-Type': 'application/json',
-                        'Access-Control-Allow-Origin': '*'
-                    });
-                    res.end(responseBody);
-                });
-            });
-            
-            proxyReq.on('error', (err) => {
-                logRequest(targetKey, 'eval', code, false, Date.now() - startTime);
-                res.writeHead(502, { 'Content-Type': 'application/json' });
-                res.end(JSON.stringify({ success: false, output: 'Server unavailable' }));
-            });
-            
-            if (body) {
-                proxyReq.write(body);
-            }
-            proxyReq.end();
-        });
-    });
-    
-    proxy.on('error', (err) => {
-        server.proxyError = err.message;
-        renderDashboard();
-    });
-    
-    proxy.listen(proxyPort, () => {
-        proxies.push(proxy);
-        server.proxyActive = true;
-        renderDashboard();
-    });
-    
-    return proxy;
-}
-
 // Main startup
 async function main() {
     // Hide cursor and show initial dashboard
@@ -617,47 +391,6 @@ async function main() {
         }
     });
     
-    // Servers run on internal ports, proxies on external ports
-    const aplInternalPort = 8181;
-    const aplExternalPort = 8081;
-    
-    // J is client-side only (WASM) - no server to start
-    
-    // Start APL server
-    servers.apl.port = aplExternalPort;
-    const aplScriptPath = path.join(__dirname, 'apl-server.cjs');
-    const aplArgs = [aplScriptPath, String(aplInternalPort)];
-    if (SANDBOX_MODE) aplArgs.push('--sandbox');
-    const aplProc = spawn('node', aplArgs, {
-        stdio: ['ignore', 'pipe', 'pipe'],
-        cwd: __dirname
-    });
-    servers.apl.process = aplProc;
-    servers.apl.status = 'starting';
-    
-    aplProc.stdout.on('data', (data) => {
-        const text = data.toString();
-        const execMatch = text.match(/Using APL executable: (.+)/);
-        if (execMatch) servers.apl.executable = execMatch[1].trim();
-        
-        const portMatch = text.match(/Server running on http:\/\/localhost:(\d+)/);
-        if (portMatch) {
-            servers.apl.actualPort = parseInt(portMatch[1]);
-            servers.apl.status = 'running';
-            servers.apl.startTime = Date.now();
-            
-            // Create APL proxy immediately when server is ready
-            if (!servers.apl.proxyActive && !servers.apl.proxyError) {
-                createLoggerProxy('apl', aplInternalPort, aplExternalPort);
-            }
-            renderDashboard();
-        }
-    });
-    aplProc.stderr.on('data', () => {});
-    aplProc.on('close', () => { servers.apl.status = 'stopped'; servers.apl.process = null; renderDashboard(); });
-    
-    // Kap is client-side only (Kotlin/JS) - no server to start
-    
     // Start Permalink server
     const permalinkPort = 8084;
     servers.permalink.port = permalinkPort;
@@ -686,7 +419,7 @@ async function main() {
     permalinkProc.stderr.on('data', () => {});
     permalinkProc.on('close', () => { servers.permalink.status = 'stopped'; servers.permalink.process = null; renderDashboard(); });
     
-    // Create log server for client-side languages (BQN, Uiua, TinyAPL) and visitor tracking
+    // Create log server for browser languages and visitor tracking
     const http = require('http');
     const logServer = http.createServer((req, res) => {
         // CORS headers
@@ -743,7 +476,7 @@ async function main() {
     logServer.listen(LOG_SERVER_PORT, () => {
         // Log server ready
     });
-    proxies.push(logServer); // Add to proxies array for cleanup
+    httpServers.push(logServer);
     
     // Update dashboard periodically for uptime
     dashboardInterval = setInterval(renderDashboard, 1000);
@@ -759,10 +492,10 @@ function shutdown() {
     
     clearInterval(dashboardInterval);
     
-    // Close proxies
-    for (const proxy of proxies) {
+    // Close HTTP listeners
+    for (const listener of httpServers) {
         try {
-            proxy.close();
+            listener.close();
         } catch (e) {}
     }
     
@@ -779,7 +512,7 @@ function shutdown() {
 
 // Handle uncaught errors
 process.on('uncaughtException', (err) => {
-    // Ignore EADDRINUSE for proxies - they will retry
+    // Ignore duplicate listener errors; the launcher checks service health.
     if (err.code === 'EADDRINUSE') {
         return;
     }

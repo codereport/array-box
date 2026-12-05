@@ -11,9 +11,6 @@ uiua-wasm/target/
 uiua-wasm/Cargo.lock
 .uiua-wasm-build/
 
-# Dyalog APL crash dumps
-aplcore
-
 # Permalink storage (user data)
 storage/*.json
 

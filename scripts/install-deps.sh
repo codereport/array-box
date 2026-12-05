@@ -40,7 +40,7 @@ for arg in "$@"; do
             echo "  --rust    Install Rust toolchain"
             echo "  -h        Show this help"
             echo ""
-            echo "Without options, installs: wget, curl, nodejs, npm, docker, cloudflared"
+            echo "Without options, installs: wget, curl, nodejs, npm, cloudflared"
             echo "With --all or --rust, also installs Rust toolchain"
             exit 0
             ;;
@@ -129,23 +129,6 @@ install_rust_for_user() {
     fi
 }
 
-# Configure Docker for a user
-configure_docker_user() {
-    local target_user="$1"
-    
-    if groups "$target_user" | grep -q '\bdocker\b'; then
-        echo -e "  ${GREEN}✓${NC} $target_user already in docker group"
-    else
-        echo -e "  ${BLUE}→${NC} Adding $target_user to docker group..."
-        if usermod -aG docker "$target_user"; then
-            echo -e "  ${GREEN}✓${NC} Added $target_user to docker group"
-            echo -e "  ${YELLOW}!${NC} Log out and back in for docker group to take effect"
-        else
-            echo -e "  ${RED}✗${NC} Failed to add user to docker group"
-        fi
-    fi
-}
-
 # Main installation
 main() {
     echo "=========================================="
@@ -176,14 +159,6 @@ main() {
     echo "Node.js runtime:"
     install_apt_package "nodejs" "node"
     install_apt_package "npm"
-    echo ""
-    
-    # Docker
-    echo "Docker:"
-    install_apt_package "docker.io" "docker"
-    if check_cmd docker; then
-        configure_docker_user "$real_user"
-    fi
     echo ""
     
     # Cloudflared (for secure tunneling)
@@ -242,12 +217,6 @@ main() {
         echo -e "${YELLOW}Note:${NC} Run 'source ~/.cargo/env' or restart your shell to use Rust"
     fi
     
-    if [[ " ${INSTALLED[*]} " =~ " docker.io " ]] || check_cmd docker; then
-        if ! groups "$real_user" 2>/dev/null | grep -q '\bdocker\b'; then
-            echo -e "${YELLOW}Note:${NC} Log out and back in for docker group membership to take effect"
-        fi
-    fi
-    
     if [ "$INSTALL_RUST" = false ]; then
         echo ""
         echo "To also install Rust (needed for Uiua WASM), run:"
@@ -255,7 +224,7 @@ main() {
     fi
     
     echo ""
-    echo "Run './docker/build.sh --check' to verify installation"
+    echo "Run 'npm install' and 'npm run serve:public -- --check' to verify backend prerequisites"
     
     # Exit with error if anything failed
     if [ ${#FAILED[@]} -gt 0 ]; then

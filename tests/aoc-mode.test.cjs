@@ -1,8 +1,5 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { existsSync } = require('node:fs');
-const { spawnSync } = require('node:child_process');
-const { homedir } = require('node:os');
 const { before, after, test } = require('node:test');
 const { chromium } = require('playwright');
 
@@ -467,18 +464,17 @@ test('evaluating a selected BQN train leaves the existing answer-check status in
 
 test('APL fork and metadata-based trees preserve checks while boxed answers are still checked', async t => {
     const { page } = await openEditor(t);
-    // Exercise the optional proxy here; tests/browser/apl.test.cjs uses a real VM.
-    await page.evaluate(() => { ArrayBoxConfig.APL_RUNTIME = 'server'; });
-    await page.route('**/eval', route => {
-        const { code } = route.request().postDataJSON();
+    // Mock the browser evaluator for answer-check presentation; the real VM
+    // is exercised in tests/browser/apl.test.cjs.
+    await page.evaluate(() => { window.aplWasm.eval = async code => {
         const results = {
             '≢lines': { output: '3' },
             '(+/÷≢)': { output: '┌─┼─┐\n/ ÷ ≢\n│\n+' },
             '+⍨': { output: ' ⍨\n┌─┘\n+', isAplFunction: true },
             "⊂'3'": { output: '┌─┐\n│3│\n└─┘' },
         };
-        return route.fulfill({ json: { success: true, ...results[code] } });
-    });
+        return { success: true, ...results[code] };
+    }; });
     await page.locator('#languageButton').click();
     await page.locator('.dropdown-item[data-lang="apl"]').click();
     await page.locator('#aocExpected1').fill('3');
@@ -522,7 +518,6 @@ test('mismatch output preserves boxed-array layout and scrolls within its panel'
 
 test('AoC data and output are excluded from shared links and execution logs', async t => {
     const { page, requests } = await openEditor(t);
-    await page.evaluate(() => { ArrayBoxConfig.APL_RUNTIME = 'server'; });
     await page.locator('#aocData').fill('private-puzzle-input\n');
     await run(page);
     await page.locator('#codeInput').focus();
@@ -539,12 +534,17 @@ test('AoC data and output are excluded from shared links and execution logs', as
     await page.locator('.dropdown-item[data-lang="apl"]').click();
     assert.equal(await page.locator('#codeInput').textContent(), '≢lines',
         await page.evaluate(() => localStorage.getItem('arraybox.aoc.v1')));
-    const aplRequest = page.waitForRequest(request => request.url().endsWith('/eval'));
-    await page.locator('#aocRun').click();
-    await aplRequest;
-    const apl = requests.find(request => request.path.endsWith('/eval'));
-    assert.deepEqual(apl.body, { code: '≢lines', input: 'private-puzzle-input\n' },
-        'The APL proxy logs only code; data travels in a separate field');
+    await page.evaluate(() => { window.aplWasm.eval = async (code, input) => {
+        window.aplEvaluation = { code, input };
+        return { success: true, output: '1' };
+    }; });
+    await run(page);
+    assert.deepEqual(await page.evaluate(() => window.aplEvaluation), {
+        code: '≢lines', input: 'private-puzzle-input\n',
+    });
+    assert.ok(!requests.some(request => request.path.endsWith('/eval')));
+    assert.ok(!JSON.stringify(requests).includes('private-puzzle-input'));
+
 });
 
 test('Uiua formatting updates only the solution and binds Input and Lines', async t => {
@@ -554,24 +554,4 @@ test('Uiua formatting updates only the solution and binds Input and Lines', asyn
     assert.equal(await run(page), '3');
     assert.equal(await page.locator('#codeInput').textContent(), '⧻ Lines');
     assert.ok(!(await page.locator('#codeInput').textContent()).includes('Input ←'));
-});
-
-const executable = [process.env.ARRAYBOX_DYALOG,
-    ...(process.env.PATH || '').split(path.delimiter).map(dir => path.join(dir, 'dyalog')),
-    '/opt/mdyalog/21.0/64/unicode/mapl', '/opt/mdyalog/20.0/64/unicode/mapl', path.join(homedir(), 'dyalog/mapl')
-].find(candidate => candidate && existsSync(candidate));
-
-test('Dyalog receives input and lines through the direct runner and Safe3', {
-    skip: executable ? false : 'Set ARRAYBOX_DYALOG to test the local Dyalog installation',
-}, async () => {
-    const { aocPrelude } = await import('../src/aoc-input.js');
-    const safe3 = path.resolve(ROOT, 'docker/Safe3.dyalog').replaceAll("'", "''");
-    const code = aocPrelude('apl', ' ab\n\nc\n') + '≢lines';
-    const result = spawnSync(executable, ['-b'], {
-        input: `⎕FIX 'file://${safe3}'\n⎕←{${code.trim().split('\n').join(' ⋄ ')}}⍬\n⎕←Safe3.Exec '${code.replaceAll("'", "''").replaceAll('\n', ' ⋄ ')}'\n)OFF\n`,
-        encoding: 'utf8', timeout: 15000,
-        env: { ...process.env, DYALOG_NETCORE: '0', ENABLE_CEF: '0', DYALOG_NOPOPUPS: '1' },
-    });
-    assert.equal(result.status, 0, result.stderr);
-    assert.deepEqual(result.stdout.trim().split(/\r?\n/), ['3', '3'], result.stderr);
 });
