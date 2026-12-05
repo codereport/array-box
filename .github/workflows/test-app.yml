@@ -21,7 +21,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
           cache: 'npm'
 
       - name: Install dependencies
@@ -29,3 +29,24 @@ jobs:
 
       - name: Run application tests
         run: npm run test:app
+
+  browser-apl-tests:
+    name: Browser Dyalog tests
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.2-noble
+      options: --ipc=host
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: wasm/apl
+          key: browser-apl-${{ hashFiles('scripts/apl-runtime-lock.json', 'package-lock.json') }}
+      - run: npm run setup:apl
+      - run: npm run test:apl

@@ -86,7 +86,6 @@ async function checkLocalService({ name, port, path: healthPath = '/health', fet
 
 function publicFailure(detail) {
     return {
-        apl: status('APL', false, detail),
         site: status('Site', false, detail)
     };
 }
@@ -124,22 +123,12 @@ async function checkPublishedServices({
         );
     }
 
-    const [aplResult, metricsResult] = await Promise.allSettled([
-        checkJsonHealth(`${deployedBackendUrl}/api/apl/health`, { fetchImpl, timeoutMs }),
-        checkJsonHealth(`${deployedBackendUrl}/api/log/health`, { fetchImpl, timeoutMs })
-    ]);
-    const failures = [];
-    if (aplResult.status === 'rejected') failures.push(`APL: ${aplResult.reason.message}`);
-    if (metricsResult.status === 'rejected') failures.push(`metrics: ${metricsResult.reason.message}`);
-
-    return {
-        apl: status('APL', aplResult.status === 'fulfilled', aplResult.status === 'fulfilled'
-            ? 'Public APL health check passed'
-            : `Public APL health check failed: ${aplResult.reason.message}`),
-        site: status('Site', failures.length === 0, failures.length === 0
-            ? 'Published config, APL, and metrics routes are healthy'
-            : `Public backend route failed: ${failures.join('; ')}`)
-    };
+    try {
+        await checkJsonHealth(`${deployedBackendUrl}/api/log/health`, { fetchImpl, timeoutMs });
+        return { site: status('Site', true, 'Published config and metrics route are healthy') };
+    } catch (error) {
+        return publicFailure(`Public backend route failed: metrics: ${error.message}`);
+    }
 }
 
 async function checkPublicBackend(options = {}) {
@@ -153,8 +142,7 @@ async function checkDashboardServices(options = {}) {
         timeoutMs: options.timeoutMs || DEFAULT_TIMEOUT_MS
     };
 
-    const [localApl, permalink, published] = await Promise.all([
-        checkLocalService({ name: 'APL', port: 8081, ...shared }),
+    const [permalink, published] = await Promise.all([
         checkLocalService({ name: 'Permalink', port: 8084, ...shared }),
         checkPublishedServices({
             publicConfigUrl: options.publicConfigUrl,
@@ -163,15 +151,7 @@ async function checkDashboardServices(options = {}) {
         })
     ]);
 
-    const apl = {
-        ...localApl,
-        status: localApl.status === 'up' && published.apl.status === 'up' ? 'up' : 'down',
-        detail: `${localApl.detail}; ${published.apl.detail}`,
-        localStatus: localApl.status,
-        publicStatus: published.apl.status
-    };
-
-    return { apl, permalink, site: published.site };
+    return { permalink, site: published.site };
 }
 
 module.exports = {

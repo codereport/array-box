@@ -5,6 +5,9 @@
   "type": "module",
   "main": "./src/keymap.js",
   "scripts": {
+    "setup:apl": "node scripts/setup-apl.mjs",
+    "build:site": "npm run setup:apl && node scripts/build-site.mjs",
+    "test:apl": "node --test tests/browser/apl.test.cjs",
     "serve:local": "node scripts/serve-local.mjs",
     "serve:public": "bash scripts/serve-public.sh",
     "test": "npm run test:app && node tests/run-tests.js",
@@ -102,6 +105,8 @@
   },
   "devDependencies": {
     "@bjorn3/browser_wasi_shim": "0.4.1",
-    "playwright": "^1.58.2"
+    "brotli-dec-wasm": "2.3.2",
+    "playwright": "^1.58.2",
+    "unkernel": "0.3.0-261130-3ef745b"
   }
 }

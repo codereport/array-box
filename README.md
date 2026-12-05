@@ -75,10 +75,10 @@ from your saved puzzles; changes to it stay in that tab. No AoC account connecti
 is needed.
 
 The local preview serves TinyAPL's pinned WASI dependency from `node_modules`,
-so run `npm install` first if dependencies are missing. The five browser runtimes
-work without a backend. APL uses the separate local Dyalog server on port 8081:
-`node servers/apl-server.cjs 8081 --no-sandbox`. The preview overrides backend
-configuration in its responses to use localhost, without changing `config.js`.
+so run `npm install` first if dependencies are missing. All six interpreters
+run in the browser. Run `npm run setup:apl` once to prepare Dyalog's files.
+The preview overrides backend configuration for optional services to use
+localhost, without changing `config.js`.
 Set `PORT` to choose a different preview port.
 
 ### Keyboard Shortcuts
@@ -135,11 +135,60 @@ editor to return to normal editing. Shift shortcuts still work normally.
 ## Running the Demo
 
 ```bash
-# Start the server manager (handles APL backend + dashboard + permalinks)
-node servers/server-manager.cjs
-
-# Open index.html in a browser
+npm install
+npm run setup:apl
+npm run serve:local
 ```
+
+Open the printed localhost address. APL starts on its first evaluation; no
+local Dyalog installation, APL server, or tunnel is needed. The optional
+server manager (`node servers/server-manager.cjs`) provides the dashboard,
+short permalinks, and optional execution statistics.
+
+### Browser Dyalog APL
+
+APL uses Dyalog 21.0 running in a Linux WebAssembly environment supplied by
+[unkernel](https://github.com/pithings/unkernel), adapted from
+[ride-dyalog](https://github.com/abrudz/ride-dyalog). ArrayBox keeps its own
+editor. A saved VM snapshot starts the interpreter in a few seconds on a
+typical desktop; if restoring fails, it boots from scratch, which takes longer.
+The first evaluation downloads roughly 19 MiB; additional disk blocks are
+fetched from the static host on demand. Code and AoC inputs stay in the tab.
+Guest networking is disabled.
+
+Use a browser with WebAssembly JSPI (Chrome/Edge 137+, Firefox 153+, or Safari
+27+). Cross-origin isolation is required: the local preview sends COOP/COEP
+headers, and static hosts such as GitHub Pages use `coi-serviceworker.js`,
+which reloads the first visit once before the editor starts. Serve the site
+over HTTPS or localhost; opening `index.html` as a file does not work.
+
+Each evaluation uses a fresh namespace. Multiline dfns, function trees, and
+AoC's `input` and `lines` bindings work locally. Interactive input (`⎕`, `⍞`),
+debugger/editor windows, and desktop GUI features are not supported. An
+evaluation that exceeds ten seconds stops its VM; the next run starts a new one.
+Files in the VM are temporary and are discarded when the page is reloaded.
+
+With Node.js 24 or newer, `npm run setup:apl` downloads about 166 MiB of guest disks and the snapshot
+to the ignored `wasm/apl/` directory and copies the pinned SDK from
+`node_modules`. Downloads are checked against `scripts/apl-runtime-lock.json`.
+The disk images and snapshot must be updated together. The pinned prebuilt
+images currently come from ride-dyalog's published site; if it replaces them,
+updating the lock file requires verifying a matching set again.
+
+Run `npm run build:site` to stage the deployable site in `dist/`. Publish the
+entire directory, including `wasm/apl/`, its third-party licences, and
+`.nojekyll` (the SDK uses paths beginning with `_`). The host must support HTTP
+Range requests with stable ETags, as GitHub Pages does. Generated files are
+not committed. `npm run test:apl` runs real Chromium VM checks, including
+static hosting without isolation headers, error recovery, and timeouts.
+
+For GitHub Pages, set **Settings → Pages → Build and deployment → Source**
+to **GitHub Actions** before merging the browser-runtime change. The
+**Build and deploy Pages** workflow checks the static build on pull requests
+and publishes `dist/` on pushes to `main`. It can also be run manually on
+`main`. This includes the generated interpreter files without committing them.
+
+### Optional backend services
 
 Run `npm run serve:public` to start the backend, API gateway, and a Cloudflare
 quick tunnel. It reuses healthy backend servers and the API gateway, refuses to
@@ -152,15 +201,32 @@ deployment left only generated tunnel URL commits unpublished, the next launch
 creates a fresh URL and retries the push. Other unpublished changes must be
 synchronized with the upstream branch before automatic deployment.
 
-The dashboard checks availability every 15 seconds. **APL** turns green only when
-both the local APL server and the published website's APL health route respond
-successfully, so a disconnected tunnel turns it red even if Dyalog is running.
-**Site** also checks that `arraybox.dev/config.js` matches the local `config.js`
-and that the public metrics route is healthy. **Live** describes the dashboard's
-statistics connection. Hover over a server indicator for the specific failure;
-a timed-out dashboard health request marks availability as unconfirmed. For a
-different public deployment, set `ARRAYBOX_PUBLIC_CONFIG_URL` before starting the
-server manager.
+The dashboard checks availability every 15 seconds. **Link** checks the local
+permalink service. **Site** checks that `arraybox.dev/config.js` matches the
+local `config.js` and that the public metrics route is healthy. **Live**
+describes the dashboard's statistics connection. Interpreter execution runs
+in each visitor's browser and is independent of these backend checks.
+Hover over a service indicator for its failure details. For another public
+deployment, set `ARRAYBOX_PUBLIC_CONFIG_URL` before starting the server manager.
+The backend host needs Node.js and the npm dependencies; Dyalog and Docker
+are not required to run these services.
+
+After updating the backend, stop the existing stack, then run:
+
+```bash
+git switch main
+git pull --ff-only
+npm ci
+npm run serve:public
+```
+
+If the stack is managed by `arraybox.service`, stop it with
+`systemctl --user stop arraybox.service` before updating and use
+`systemctl --user start arraybox.service` instead of the last command.
+The service should launch `npm run serve:public` without interpreter-specific
+setup. The website workflow builds the browser runtimes; the backend does not
+need to prepare or serve them. Verify APL evaluation on the published website
+after its deployment completes before uninstalling the old Dyalog installation.
 
 **Note:** 
 - **BQN**, **Uiua**, **J**, **Kap**, and **TinyAPL** run entirely in the browser (no server required)
@@ -168,36 +234,7 @@ server manager.
   - J uses WASM for client-side execution
   - Kap uses Kotlin/JS for client-side execution
   - TinyAPL and Uiua use WASM for client-side execution
-- **APL** uses a local [Dyalog 21.0 Unicode installation](https://www.dyalog.com/download-zone.htm?p=download)
-  and is managed by the server manager. Install it on the backend host before
-  starting the server. On Linux, Array Box checks `dyalog` on `PATH`, then
-  `/opt/mdyalog/21.0/64/unicode/mapl`, with older and `~/dyalog/mapl` installations
-  as fallbacks. Ensure `dyalog` on `PATH` points to 21.0 when upgrading an existing
-  installation.
-
-## Docker Sandbox Mode (Recommended for Shared Use)
-
-For secure APL code execution, you can run the APL server in a Docker container
-with strict isolation. The container mounts the host's Dyalog installation;
-it does not download an interpreter. Restart the backend after upgrading
-Dyalog so its warm containers use the new installation.
-
-```bash
-# Build the APL sandbox image (one-time setup)
-cd docker && ./build.sh
-
-# Run with sandbox mode enabled
-node servers/server-manager.cjs --sandbox
-```
-
-**Sandbox security features:**
-- Read-only filesystem
-- No network access
-- CPU and memory limits
-- Unprivileged user
-- 10-second execution timeout
-- Process limits
-- Application-level sandboxing via Safe3.dyalog (token whitelisting)
+- **APL** runs Dyalog entirely in the browser via unkernel.
 
 ## Using as a Library
 
@@ -328,21 +365,19 @@ array-box/
 ├── fonts/                     # Array language fonts (BQN, APL, Uiua, TinyAPL, Kap)
 ├── assets/                    # Language logos
 ├── wasm/
+│   ├── apl/                   # Generated browser Dyalog VM and SDK (setup:apl)
 │   ├── bqn/                   # CBQN WASM build
 │   ├── tinyapl/               # TinyAPL WASM build
 │   ├── kap/                   # Kap Kotlin/JS build
 │   ├── j/                     # J WASM build
 │   └── uiua_wasm.*            # Uiua WASM build
 ├── servers/
-│   ├── server-manager.cjs     # Main orchestrator (starts APL, permalink, dashboard)
-│   ├── apl-server.cjs         # APL language server (Dyalog)
+│   ├── server-manager.cjs     # Starts metrics, permalink, and dashboard services
 │   ├── permalink-server.cjs   # Permalink and OG meta server
 │   ├── dashboard-server.cjs   # Real-time usage statistics dashboard
 │   ├── api-gateway.cjs        # Reverse proxy for remote deployment
 │   ├── og-generator.cjs       # Open Graph preview image generator
-│   ├── sandbox.cjs            # Docker sandbox execution runner (APL)
 │   └── stats.cjs              # Usage stats persistence
-├── docker/                    # Dockerfile for sandboxed APL execution
 ├── scripts/                   # Build, update, and doc scraping scripts
 ├── storage/                   # Permalinks and OG image storage
 ├── config.js                  # Backend URL configuration (local vs remote)

@@ -40,6 +40,20 @@ async function openEditor(t, { url = '/?aoc=1&lang=apl', savedState, links = new
     await page.route('**/*', async route => {
         const request = route.request();
         const url = new URL(request.url());
+        // Isolate permalink behavior from interpreter startup. Real browser APL
+        // execution is covered in tests/browser/apl.test.cjs.
+        if (url.origin === ORIGIN && url.pathname === '/src/apl-runner.js') {
+            return route.fulfill({ contentType: 'text/javascript', body: `
+                export function createAplRunner() {
+                    return { eval: async (code, input) => {
+                        window.aplEvaluation = { code, ...(input == null ? {} : { input }) };
+                        return code === ${JSON.stringify(TREE_CODE)}
+                        ? { success: true, output: ${JSON.stringify(TREE_OUTPUT)}, isAplFunction: true }
+                        : { success: true, output: '3' };
+                    } };
+                }
+            ` });
+        }
         if (url.origin !== ORIGIN) {
             if (request.method() === 'POST') {
                 const body = request.postDataJSON();
@@ -49,9 +63,7 @@ async function openEditor(t, { url = '/?aoc=1&lang=apl', savedState, links = new
                     links.set(id, body);
                     return route.fulfill({ json: { success: true, id } });
                 }
-                if (url.pathname.endsWith('/eval')) return route.fulfill({ json: body.code === TREE_CODE
-                    ? { success: true, output: TREE_OUTPUT, isAplFunction: true }
-                    : { success: true, output: '3' } });
+
             }
             const match = url.pathname.match(/\/p\/([^/]+)$/);
             if (match) return route.fulfill({ status: links.has(match[1]) ? 200 : 404,
@@ -122,7 +134,8 @@ test('AoC links round-trip puzzle, code, and background without replacing saved 
     assert.equal(await page.locator('body').getAttribute('data-matrix-scene'), 'snow');
     assert.equal(await page.locator('.aoc-tree-backdrop').count(), 1);
     assert.equal(await storage(page), saved);
-    assert.deepEqual(requests.find(request => request.path.endsWith('/eval')).body, { code: TREE_CODE, input: '' });
+    assert.deepEqual(await page.evaluate(() => window.aplEvaluation), { code: TREE_CODE, input: '' });
+    assert.ok(!requests.some(request => request.path.endsWith('/eval')));
 
     await page.locator('#aocMinimize').click();
     assert.equal(await page.locator('#aocData').isVisible(), true);
@@ -174,7 +187,8 @@ test('older plain permalinks still open as ordinary code without private input',
     await page.locator('#output.show').waitFor();
     assert.equal(await page.locator('#aocPanel').isVisible(), false);
     assert.equal(await page.locator('.matrix-backdrop').count(), 0);
-    assert.deepEqual(requests.find(request => request.path.endsWith('/eval')).body, { code: '1+2' });
+    assert.deepEqual(await page.evaluate(() => window.aplEvaluation), { code: '1+2' });
+    assert.ok(!requests.some(request => request.path.endsWith('/eval')));
     await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
     assert.equal(await storage(page), JSON.stringify(saved));
     await page.locator('#codeInput').focus();

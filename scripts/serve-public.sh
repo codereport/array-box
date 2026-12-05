@@ -66,8 +66,6 @@ done
 mkdir -p "$state_dir"
 chmod 700 "$state_dir" 2>/dev/null || true
 cd "$repo_dir"
-# Interpreter discovery and execution must not open graphical browser windows.
-export ENABLE_CEF=0 DYALOG_NOPOPUPS=1
 
 cleanup() {
     local status=$?
@@ -109,7 +107,6 @@ port_is_listening() {
 backends_healthy() {
     local endpoint
     for endpoint in \
-        http://127.0.0.1:8081/health \
         http://127.0.0.1:8082/health \
         http://127.0.0.1:8084/health \
         http://127.0.0.1:8085/; do
@@ -123,7 +120,7 @@ gateway_healthy() {
 
 show_backend_failure() {
     local endpoint
-    for endpoint in http://127.0.0.1:8081/health http://127.0.0.1:8082/health \
+    for endpoint in http://127.0.0.1:8082/health \
         http://127.0.0.1:8084/health http://127.0.0.1:8085/; do
         curl --noproxy '*' -fsS --max-time 2 "$endpoint" >/dev/null \
             || warn "Unhealthy backend: $endpoint"
@@ -162,7 +159,7 @@ verify_deploy_preconditions() {
     fi
 }
 
-for command_name in node docker cloudflared curl git grep pgrep ss; do
+for command_name in node cloudflared curl git grep pgrep ss; do
     require_command "$command_name"
 done
 
@@ -200,7 +197,7 @@ if backends_healthy; then
     log "Backend servers are already healthy; reusing them."
 else
     occupied_ports=()
-    for port in 8081 8082 8084 8085 8181; do
+    for port in 8082 8084 8085; do
         if port_is_listening "$port"; then
             occupied_ports+=("$port")
         fi
@@ -209,12 +206,10 @@ else
         die "The backend is unhealthy but these required ports are occupied: ${occupied_ports[*]}"
     fi
 
-    # A first Docker image build can take longer than the backend startup deadline.
-    node scripts/check-public-prerequisites.cjs --prepare
     : > "$manager_error_log"
     : > "$manager_log"
-    log "Starting backend servers in sandbox mode..."
-    node servers/server-manager.cjs --sandbox >"$manager_log" 2>"$manager_error_log" &
+    log "Starting backend services..."
+    node servers/server-manager.cjs >"$manager_log" 2>"$manager_error_log" &
     manager_pid=$!
     register_process "backend servers" "$manager_pid"
 

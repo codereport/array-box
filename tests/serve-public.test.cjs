@@ -118,7 +118,7 @@ test('restart stops existing servers and the port-3000 tunnel while preserving o
         executable: cloudflared, args: ['tunnel', '--url=http://localhost:4000']
     });
     const foreign = await start('other-project/servers/server-manager.cjs', idle, { cwd: foreignDir });
-    const unrelated = await start('unrelated.cjs', idle, { args: [path.join(dir, 'servers/apl-server.cjs')] });
+    const unrelated = await start('unrelated.cjs', idle, { args: [path.join(dir, 'servers/permalink-server.cjs')] });
 
     await stopExistingProcesses({ repoDir: dir, timeoutMs: 1000, log: () => {} });
     await Promise.all([serverExit, gatewayExit, orphanExit, tunnelExit]);
@@ -151,7 +151,7 @@ test('cleanup kills descendants and escalates when they ignore SIGTERM', async t
 
 test('restart excludes the current launcher and its children', async t => {
     const { dir, start } = await fixture(t);
-    const childScript = path.join(dir, 'servers/apl-server.cjs');
+    const childScript = path.join(dir, 'servers/permalink-server.cjs');
     fs.mkdirSync(path.dirname(childScript));
     fs.writeFileSync(childScript, idle);
     const launcher = await start('scripts/serve-public.sh', `
@@ -179,7 +179,6 @@ async function launcherFixture(t) {
     }
     write('scripts/check-public-prerequisites.cjs', `
         console.log('Checking test prerequisites');
-        if (process.env.ARRAYBOX_TEST_FAIL_PREPARE && process.argv.includes('--prepare')) process.exit(1);
     `);
     const recordPid = name => `
         require('node:fs').writeFileSync(
@@ -224,7 +223,7 @@ kill -0 "$pid" 2>/dev/null
 pid=$(cat "$XDG_STATE_HOME/array-box/tunnel.pid" 2>/dev/null) || exit 1
 kill -0 "$pid" 2>/dev/null
 `, 0o755);
-    for (const command of ['docker', 'git', 'systemctl']) write(`bin/${command}`, '#!/bin/sh\nexit 1\n', 0o755);
+    for (const command of ['git', 'systemctl']) write(`bin/${command}`, '#!/bin/sh\nexit 1\n', 0o755);
     const env = {
         ...process.env,
         PATH: `${path.join(dir, 'bin')}:${process.env.PATH}`,
@@ -303,11 +302,11 @@ test('launcher refuses an occupied gateway port and cleans up its new backend', 
     }
 });
 
-test('launcher reuses healthy services, skips preparation, and preserves them on shutdown', { timeout: 10000 }, async t => {
+test('launcher reuses healthy services and preserves them on shutdown', { timeout: 10000 }, async t => {
     const { launch, pids, startBackend, startGateway } = await launcherFixture(t);
     const backend = await startBackend();
     const gateway = await startGateway();
-    const launcher = await launch([], { ARRAYBOX_TEST_FAIL_PREPARE: '1' });
+    const launcher = await launch();
     await waitForPublicStack(launcher);
     const [managerPid, gatewayPid, tunnelPid, workerPid] = pids();
     assert.equal(managerPid, backend.pid);
@@ -354,9 +353,9 @@ test('launcher refuses an existing tunnel before starting services', async t => 
 
 test('launcher refuses occupied backend ports before starting services', async t => {
     const { launch, stateDir } = await launcherFixture(t);
-    const launcher = await launch([], { ARRAYBOX_TEST_OCCUPIED_PORT: '8081' });
+    const launcher = await launch([], { ARRAYBOX_TEST_OCCUPIED_PORT: '8084' });
     assert.deepEqual(await launcher.completion, [1, null], launcher.output);
-    assert.match(launcher.output, /The backend is unhealthy but these required ports are occupied: 8081/);
+    assert.match(launcher.output, /The backend is unhealthy but these required ports are occupied: 8084/);
     assert.ok(!fs.existsSync(path.join(stateDir, 'manager.pid')));
 });
 

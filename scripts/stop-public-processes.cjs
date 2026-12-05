@@ -9,7 +9,6 @@ const stackScripts = new Set([
     'servers/server-manager.cjs',
     'servers/api-gateway.cjs',
     'servers/dashboard-server.cjs',
-    'servers/apl-server.cjs',
     'servers/permalink-server.cjs'
 ]);
 

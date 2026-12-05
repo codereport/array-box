@@ -36,7 +36,6 @@ const ArrayBoxConfig = {
             // Note: image is special - the gateway route is /api/image but we call /image/vertical
             // So we return /api which becomes /api/image/vertical
             const routes = {
-                apl: `${backendUrl}/api/apl`,
                 log: `${backendUrl}/api/log`,
                 permalink: `${backendUrl}/api`,  // Becomes /api/p when /p is appended
                 image: `${backendUrl}/api`        // Becomes /api/image when /image/vertical is appended
@@ -46,7 +45,6 @@ const ArrayBoxConfig = {
         
         // Local development: use direct ports
         const localPorts = {
-            apl: 'http://localhost:8081',
             log: 'http://localhost:8082',
             permalink: 'http://localhost:8084',
             image: 'http://localhost:8084'

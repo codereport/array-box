@@ -10,9 +10,10 @@
  */
 
 import { chromium } from 'playwright';
-import { createServer } from 'http';
-import { readFileSync, existsSync, statSync } from 'fs';
-import { resolve, extname } from 'path';
+import { once } from 'node:events';
+import { startLocalServer } from '../scripts/serve-local.mjs';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'url';
 import { tests, inputs } from './primitive-tests.js';
 import { primitiveMap, getEquivalent } from '../src/primitive-compare.js';
@@ -21,7 +22,6 @@ import { syntaxRules } from '../src/syntax.js';
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const ROOT = resolve(__dirname, '..');
 const PORT = 9753;
-const APL_URL = 'http://localhost:8081';
 const RUNTIME_TIMEOUT = 60_000;
 const ALL_LANGS = ['tinyapl', 'apl', 'kap', 'bqn', 'j', 'uiua'];
 
@@ -103,52 +103,6 @@ function buildDepthExpression(mainExpr, lang) {
     return dg + '(' + mainExpr + ')';
 }
 
-// ── static server ────────────────────────────────────
-
-const MIME = {
-    '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
-    '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm',
-    '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
-    '.ttf': 'font/ttf', '.kap': 'text/plain',
-};
-
-function startStaticServer() {
-    return new Promise((res) => {
-        const server = createServer((req, rsp) => {
-            const url = new URL(req.url, `http://localhost:${PORT}`);
-            let filePath = resolve(ROOT, '.' + url.pathname);
-            if (url.pathname === '/') filePath = resolve(ROOT, 'index.html');
-            if (!existsSync(filePath) || statSync(filePath).isDirectory()) {
-                rsp.writeHead(404); rsp.end(); return;
-            }
-            const stat = readFileSync(filePath);
-            const ext = extname(filePath);
-            rsp.writeHead(200, {
-                'Content-Type': MIME[ext] || 'application/octet-stream',
-                'Cross-Origin-Opener-Policy': 'same-origin',
-                'Cross-Origin-Embedder-Policy': 'require-corp',
-            });
-            rsp.end(stat);
-        });
-        server.listen(PORT, () => res(server));
-    });
-}
-
-async function checkAplServer() {
-    try {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 3000);
-        const r = await fetch(`${APL_URL}/eval`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ code: '1' }),
-            signal: ctrl.signal,
-        }).catch(() => null);
-        clearTimeout(timer);
-        return r && r.ok;
-    } catch { return false; }
-}
-
 // ── output normalization ─────────────────────────────
 
 function normalizeOutput(s) {
@@ -186,15 +140,7 @@ const LANG_EVAL = {
     j:       (code) => window.jWasm.eval(code),
     kap:     (code) => window.kapJs.eval(code),
     tinyapl: (code) => window.tinyaplWasm.eval(code),
-    apl:     async (code) => {
-        const r = await fetch('http://localhost:8081/eval', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ code })
-        });
-        const d = await r.json();
-        return { success: d.success !== false, output: d.output || d.result || d.error || '' };
-    },
+    apl:     (code) => window.aplWasm.eval(code),
 };
 
 const LANG_READY = {
@@ -203,6 +149,7 @@ const LANG_READY = {
     j:       'window.jWasm && window.jWasm.isReady()',
     kap:     'window.kapJs && window.kapJs.isReady()',
     tinyapl: 'window.tinyaplWasm && window.tinyaplWasm.isReady()',
+    apl:     'window.aplWasm && window.aplWasm.isReady()',
 };
 
 async function waitForRuntimes(page, langs) {
@@ -228,14 +175,15 @@ async function evalInLang(page, lang, code) {
 
 // ── main ─────────────────────────────────────────────
 
-const server = await startStaticServer();
+const server = startLocalServer({ port: PORT });
+await once(server, 'listening');
 console.log(`Static server on http://localhost:${PORT}`);
 
-const aplAvailable = await checkAplServer();
-console.log(`APL server: ${aplAvailable ? c.green('available') : c.yellow('not reachable (APL tests will be skipped)')}`);
-
 const activeLangs = new Set(ALL_LANGS);
-if (!aplAvailable) activeLangs.delete('apl');
+if (!existsSync(resolve(ROOT, 'wasm/apl/manifest.json'))) {
+    activeLangs.delete('apl');
+    console.log(c.yellow('Browser APL files are missing; run npm run setup:apl to include APL primitive checks.'));
+}
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext();
@@ -245,7 +193,9 @@ page.on('pageerror', (err) => console.error('  PAGE ERROR:', err.message));
 console.log('Loading ArrayBox...');
 await page.goto(`http://localhost:${PORT}`, { waitUntil: 'domcontentloaded' });
 
-const wasmLangs = [...activeLangs].filter(l => l !== 'apl');
+await page.waitForFunction(() => Boolean(window.aplWasm));
+if (activeLangs.has('apl')) await page.evaluate(() => { void window.aplWasm.load(); });
+const wasmLangs = [...activeLangs];
 console.log(`Waiting for runtimes: ${wasmLangs.join(', ')}...`);
 const notReady = await waitForRuntimes(page, wasmLangs);
 if (notReady.size > 0) {

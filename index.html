@@ -26,6 +26,7 @@
     <!-- Backend configuration -->
     <script src="config.js"></script>
     <script src="config.local.js" onerror=""></script>
+    <script src="src/cross-origin-isolation.js"></script>
 
     <!-- Theme CSS with variables and syntax highlighting classes -->
     <link rel="stylesheet" href="src/theme.css">
@@ -1439,6 +1440,7 @@
                 <div class="loading-dot"></div>
                 <div class="loading-dot"></div>
                 <div class="loading-dot"></div>
+                <span id="runtimeStatus" role="status"></span>
             </div>
             <!-- Ctrl+Space primitive combo box -->
             <div class="primitive-combobox" id="primitiveCombobox">
@@ -2483,6 +2485,20 @@
         import { installMatrixRain } from './src/matrix-rain.js';
         import { prepareAocCode } from './src/aoc-input.js';
         import { installAocMode } from './src/aoc-mode.js?v=2';
+        import { createAplRunner } from './src/apl-runner.js';
+
+        if (await window.arrayBoxIsolation === 'reloading') await new Promise(() => {});
+
+        window.aplWasm = createAplRunner({ onStatus({ state }) {
+            const messages = {
+                loading: 'Loading Dyalog APL…',
+                resuming: 'Loading Dyalog APL (first visit downloads about 19 MiB)…',
+                downloading: 'Downloading Dyalog APL…',
+                booting: 'Starting Linux for Dyalog APL…',
+                starting: 'Starting Dyalog APL…',
+            };
+            document.getElementById('runtimeStatus').textContent = messages[state] || '';
+        } });
 
         // Glyph documentation by language
         const glyphDocsByLanguage = {
@@ -2732,23 +2748,6 @@
             visualKeyboard.updateFont(config.fontFamily);
         }
 
-        // Dyalog APL numeric error code → human-readable name
-        // Safe3.dyalog offsets error numbers by +200, so ERROR 202 = SYNTAX ERROR (2)
-        const APL_ERROR_NAMES = {
-            1:'WS FULL',2:'SYNTAX ERROR',3:'INDEX ERROR',4:'RANK ERROR',
-            5:'LENGTH ERROR',6:'VALUE ERROR',7:'FORMAT ERROR',10:'LIMIT ERROR',
-            11:'DOMAIN ERROR',12:'HOLD ERROR',16:'NONCE ERROR',
-            90:'EXCEPTION',92:'TRANSLATION ERROR',99:'INTERNAL ERROR',
-            1003:'INTERRUPT',1006:'TIMEOUT',1008:'DEADLOCK'
-        };
-        function humanizeAplError(text) {
-            return text.replace(/ERROR\s+(\d+):\s*/g, (m, n) => {
-                const num = parseInt(n, 10);
-                const base = num >= 200 && num < 1200 ? num - 200 : num;
-                return APL_ERROR_NAMES[base] ? `${APL_ERROR_NAMES[base]}\n` : m;
-            });
-        }
-
         // Language configuration
         const languages = {
             bqn: {
@@ -2924,59 +2923,7 @@
                 name: 'APL',
                 logo: 'assets/apl.png',
                 fontClass: 'apl',
-                evaluate: async (code, input) => {
-                    const controller = new AbortController();
-                    const timeout = setTimeout(() => controller.abort(), 15000);
-                    try {
-                        // Connect to APL server
-                        const response = await fetch(`${ArrayBoxConfig.getServiceUrl('apl')}/eval`, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                            },
-                            body: JSON.stringify({ code, ...(input == null ? {} : { input }) }),
-                            signal: controller.signal
-                        });
-
-                        if (!response.ok) {
-                            if (response.status >= 502) {
-                                return {
-                                    success: false,
-                                    output: 'Cannot connect to the APL server. Please try again shortly.'
-                                };
-                            }
-                            throw new Error(`Server error: ${response.status}`);
-                        }
-
-                        const data = await response.json();
-                        const rawOutput = data.output || data.result || data.error || '';
-                        const isError = data.success === false;
-                        return {
-                            success: data.success !== false,
-                            output: isError ? humanizeAplError(rawOutput) : rawOutput,
-                            isAplFunction: !isError && data.isAplFunction === true
-                        };
-                    } catch (error) {
-                        if (error.name === 'AbortError') {
-                            return {
-                                success: false,
-                                output: 'Connection to the APL server timed out. Please try again shortly.'
-                            };
-                        }
-                        if (error instanceof TypeError || error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
-                            return {
-                                success: false,
-                                output: 'Cannot connect to the APL server. Please try again shortly.'
-                            };
-                        }
-                        return {
-                            success: false,
-                            output: error.message || String(error)
-                        };
-                    } finally {
-                        clearTimeout(timeout);
-                    }
-                }
+                evaluate: (code, input) => window.aplWasm.eval(code, input)
             },
             kap: {
                 name: 'Kap',
@@ -4487,6 +4434,7 @@
             // Show loading indicator and hide previous output
             output.classList.remove('show');
             loadingIndicator.classList.add('show');
+            document.getElementById('runtimeStatus').textContent = '';
 
             const input = aocMode?.input;
             const aocRevision = aocMode?.revision;
@@ -4502,7 +4450,7 @@
                 loadingIndicator.classList.remove('show');
                 evaluationInFlight = false;
             }
-            const aplTree = evaluationLanguage === 'apl' && (isTrainTree(result.output, 'apl') ||
+            const aplTree = evaluationLanguage === 'apl' && (result.aplFunctionTree || isTrainTree(result.output, 'apl') ||
                 (result.isAplFunction && /[┌┐└┘─│]/.test(result.output)));
             const jTree = evaluationLanguage === 'j' && isTrainTree(result.output, 'j');
             aocMode?.finish(result, aocRevision, {
@@ -4553,8 +4501,10 @@
                 output.innerHTML = result.outputHtml;
                 output.style.textAlign = '';
             } else if (aplTree) {
-                const { html: explainHtml, groups: explainGroups } = renderAplExplainTree(code, result.output);
-                output.innerHTML = `<span style="display:inline-block;text-align:left" id="explainTreeRoot">${explainHtml}</span>`;
+                const tree = result.aplFunctionTree;
+                const stdoutHtml = tree?.stdout ? escapeHtml(tree.stdout.replace(/\n$/, '')) + '\n' : '';
+                const { html: explainHtml, groups: explainGroups } = renderAplExplainTree(tree?.source ?? code, tree?.text ?? result.output);
+                output.innerHTML = stdoutHtml + `<span style="display:inline-block;text-align:left" id="explainTreeRoot">${explainHtml}</span>`;
                 output.style.textAlign = 'center';
                 const explainRoot = document.getElementById('explainTreeRoot');
                 if (explainRoot) {
