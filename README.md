@@ -182,6 +182,12 @@ Range requests with stable ETags, as GitHub Pages does. Generated files are
 not committed. `npm run test:apl` runs real Chromium VM checks, including
 static hosting without isolation headers, error recovery, and timeouts.
 
+For GitHub Pages, set **Settings → Pages → Build and deployment → Source**
+to **GitHub Actions** before merging the browser-runtime change. The
+**Build and deploy Pages** workflow checks the static build on pull requests
+and publishes `dist/` on pushes to `main`. It can also be run manually on
+`main`. This includes the generated interpreter files without committing them.
+
 ### Optional backend services
 
 Run `npm run serve:public` to start the backend, API gateway, and a Cloudflare
@@ -204,6 +210,23 @@ Hover over a service indicator for its failure details. For another public
 deployment, set `ARRAYBOX_PUBLIC_CONFIG_URL` before starting the server manager.
 The backend host needs Node.js and the npm dependencies; Dyalog and Docker
 are not required to run these services.
+
+After updating the backend, stop the existing stack, then run:
+
+```bash
+git switch main
+git pull --ff-only
+npm ci
+npm run serve:public
+```
+
+If the stack is managed by `arraybox.service`, stop it with
+`systemctl --user stop arraybox.service` before updating and use
+`systemctl --user start arraybox.service` instead of the last command.
+The service should launch `npm run serve:public` without interpreter-specific
+setup. The website workflow builds the browser runtimes; the backend does not
+need to prepare or serve them. Verify APL evaluation on the published website
+after its deployment completes before uninstalling the old Dyalog installation.
 
 **Note:** 
 - **BQN**, **Uiua**, **J**, **Kap**, and **TinyAPL** run entirely in the browser (no server required)
