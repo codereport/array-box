@@ -73,6 +73,31 @@ test('consecutive runs read fresh source, handle multiline dfns, and isolate var
     assert.equal((await evaluate('a')).success, false);
 });
 
+test('nested APL results and quad output retain boxing inside functions', async () => {
+    const boxed = '┌───┬───┐\n│1 2│3 4│\n└───┴───┘';
+    const grouped = '┌───┬─────┬───┐\n│1 1│1 1 1│1 1│\n└───┴─────┴───┘';
+    const code = 'Mco←⊆⍨\n⎕←data←1 1 0 1 1 1 0 0 1 1\nMco data';
+    const expected = '1 1 0 1 1 1 0 0 1 1\n' + grouped;
+    for (const [source, output] of [
+        ['(1 2)(3 4)', boxed],
+        ['⎕←(1 2)(3 4)', boxed],
+        ['⎕←(1 2)(3 4)\n42', boxed + '\n42'],
+        ['F←{⎕←(⍵)(⍵+2) ⋄ 0}\nF 1 2', boxed + '\n0'],
+        [code, expected],
+    ]) {
+        const result = await evaluate(source);
+        assert.equal(result.success, true, result.output);
+        assert.equal(result.isAplFunction, false);
+        assert.equal(result.output, output, source);
+    }
+
+    await page.locator('#codeInput').fill(code);
+    await page.locator('#aocRun').click();
+    await page.locator('#output.show').waitFor();
+    assert.equal(await page.locator('#output').textContent(), expected);
+    assert.equal(await page.locator('#explainTreeRoot').count(), 0, 'boxed arrays are displayed as data');
+});
+
 test('Dyalog train output and function metadata reach ArrayBox', async () => {
     for (const code of ['(+/÷≢)', '+⍨', 'F←{⍵+1}']) {
         const result = await evaluate(code);
