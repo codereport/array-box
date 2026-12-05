@@ -86,7 +86,9 @@ async function bootDyalog(onStatus) {
         const version = await deadline((async () => {
             session = new RideSession(await runtime.connect());
             const version = await session.ready;
-            await session.execute(']boxing on -s=min -trains=tree');
+            // User code and its result display run inside the generated Run
+            // function, so session-only boxing would leave nested arrays bare.
+            await session.execute(']boxing on -s=min -trains=tree -fns=on');
             await session.execute('⎕IO←1 ⋄ ⎕ML←1 ⋄ ⎕PW←32767');
             return version;
         })(), 300_000, 'Dyalog took too long to start. Please run again.', () => { void runtime.stop().catch(() => {}); });
