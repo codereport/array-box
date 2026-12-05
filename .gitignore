@@ -26,6 +26,10 @@ wasm/package.json
 wasm/uiua_wasm.d.ts
 wasm/uiua_wasm_bg.wasm.d.ts
 
+# Generated browser Dyalog runtime (npm run setup:apl)
+wasm/apl/
+dist/
+
 # Local config overrides
 config.local.js
 

@@ -10,9 +10,12 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
     '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json',
     '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.ttf': 'font/ttf' };
 
-createServer(async (req, res) => {
-    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
-    res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
+const server = createServer(async (req, res) => {
+    // Exercise the service-worker fallback used on static hosts with ISOLATION=0.
+    if (process.env.ISOLATION !== '0') {
+        res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+        res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
+    }
     res.setHeader('Cache-Control', 'no-store');
     try {
         const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
@@ -35,13 +38,32 @@ createServer(async (req, res) => {
             res.writeHead(404).end();
             return;
         }
-        if (!(await stat(file)).isFile()) { res.writeHead(404).end(); return; }
-        res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream' });
-        createReadStream(file).pipe(res);
+        const info = await stat(file);
+        if (!info.isFile()) { res.writeHead(404).end(); return; }
+        const image = /\/wasm\/apl\/disk\/([a-f0-9]{16})\//.exec(pathname);
+        const etag = `"${image?.[1] || `${info.size}-${info.mtimeMs}`}"`;
+        res.setHeader('Accept-Ranges', 'bytes');
+        res.setHeader('ETag', etag);
+        res.setHeader('Content-Type', types[extname(file)] || 'application/octet-stream');
+        const range = req.headers.range && (!req.headers['if-range'] || req.headers['if-range'] === etag)
+            ? /^bytes=(\d+)-(\d*)$/.exec(req.headers.range) : null;
+        const start = range ? Number(range[1]) : 0;
+        const end = range?.[2] ? Math.min(Number(range[2]), info.size - 1) : info.size - 1;
+        if (range && (start > end || start >= info.size)) {
+            res.writeHead(416, { 'Content-Range': `bytes */${info.size}` }).end();
+            return;
+        }
+        res.setHeader('Content-Length', Math.max(0, end - start + 1));
+        if (range) res.setHeader('Content-Range', `bytes ${start}-${end}/${info.size}`);
+        res.writeHead(range ? 206 : 200);
+        if (req.method === 'HEAD' || !info.size) { res.end(); return; }
+        const stream = createReadStream(file, { start, end });
+        res.on('close', () => stream.destroy());
+        stream.pipe(res);
     } catch {
         res.writeHead(404).end();
     }
 }).listen(port, '127.0.0.1', () => {
-    console.log(`Array Box local preview: http://localhost:${port}/?aoc=1&lang=bqn`);
-    console.log('APL uses the separate local backend on port 8081.');
+    console.log(`Array Box local preview: http://localhost:${server.address().port}/?aoc=1&lang=bqn`);
+    console.log('APL runs in the browser. Run npm run setup:apl once to prepare its files.');
 });

@@ -10,6 +10,9 @@
  */
 
 const ArrayBoxConfig = {
+    // Browser Dyalog is the default. Set to 'server' in config.local.js to use
+    // the existing hosted/local APL service instead.
+    APL_RUNTIME: 'browser',
     BACKEND_URL: 'https://ancient-fails-benz-marina.trycloudflare.com',
     
     // Example configurations:

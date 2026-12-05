@@ -40,6 +40,11 @@ async function openEditor(t, { url = '/?aoc=1&lang=apl', savedState, links = new
     await page.route('**/*', async route => {
         const request = route.request();
         const url = new URL(request.url());
+        // These fixtures stub the legacy APL proxy, including automatic runs
+        // while a permalink loads. Browser Dyalog has its own real-VM suite.
+        if (url.origin === ORIGIN && url.pathname === '/config.local.js') {
+            return route.fulfill({ contentType: 'text/javascript', body: "ArrayBoxConfig.APL_RUNTIME = 'server';" });
+        }
         if (url.origin !== ORIGIN) {
             if (request.method() === 'POST') {
                 const body = request.postDataJSON();

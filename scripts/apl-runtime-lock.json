@@ -1,0 +1,55 @@
+{
+  "source": "https://github.com/abrudz/ride-dyalog",
+  "revision": "0794f088a660cf2416c39321f21f6c376bc987b8",
+  "unkernel": "0.3.0-261130-3ef745b",
+  "manifest": {
+    "distro": "disk/3287d779063081d0/debian.erofs",
+    "disk": "disk/074796ba980ae5d2/dyalog.ext4",
+    "dotnet": "disk/4f073af3d3738cc7/dotnet.erofs",
+    "snapshot": "disk/dyalog.snapshot.br"
+  },
+  "files": [
+    {
+      "path": "disk/3287d779063081d0/debian.erofs",
+      "url": "https://abrudz.github.io/ride-dyalog/disk/3287d779063081d0/debian.erofs",
+      "sha256": "3287d779063081d036e1e616ef0b41c601736ad46ad778ad048644a26eaa7450",
+      "size": 77791232
+    },
+    {
+      "path": "disk/074796ba980ae5d2/dyalog.ext4",
+      "url": "https://abrudz.github.io/ride-dyalog/disk/074796ba980ae5d2/dyalog.ext4",
+      "sha256": "074796ba980ae5d2dc770845ccef641ae5ec85e5a90b5849d71d0918dcd584a5",
+      "size": 58720256
+    },
+    {
+      "path": "disk/4f073af3d3738cc7/dotnet.erofs",
+      "url": "https://abrudz.github.io/ride-dyalog/disk/4f073af3d3738cc7/dotnet.erofs",
+      "sha256": "4f073af3d3738cc717777c368ec5d558c0138b4668a0b077215cfb268b6e2004",
+      "size": 28143616
+    },
+    {
+      "path": "disk/dyalog.snapshot.br",
+      "url": "https://abrudz.github.io/ride-dyalog/disk/dyalog.snapshot.br",
+      "sha256": "aded2767a63c24cfe30aa4eed4308c0d4b60ba8bee97baec8c84546f8a0a41bb",
+      "size": 8805026
+    },
+    {
+      "path": "licences/dyalog.txt",
+      "url": "https://abrudz.github.io/ride-dyalog/licences/dyalog.txt",
+      "sha256": "44ee0fe9d8d04c5c6b39fee3605579a9ca48c6248f71309923ebd5fe0ce71169",
+      "size": 758
+    },
+    {
+      "path": "licences/dotnet.txt",
+      "url": "https://abrudz.github.io/ride-dyalog/licences/dotnet.txt",
+      "sha256": "cfc21f5e8bd655ae997eec916138b707b1d290b83272c02a95c9f821b8c87310",
+      "size": 1116
+    },
+    {
+      "path": "licences/dotnet-third-party-notices.txt",
+      "url": "https://abrudz.github.io/ride-dyalog/licences/dotnet-third-party-notices.txt",
+      "sha256": "2dc8f8c5a39401e928b5784ab564eb8b3ceb99ead3df8f260e0cab7e0bbecc7a",
+      "size": 77436
+    }
+  ]
+}

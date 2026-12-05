@@ -467,6 +467,8 @@ test('evaluating a selected BQN train leaves the existing answer-check status in
 
 test('APL fork and metadata-based trees preserve checks while boxed answers are still checked', async t => {
     const { page } = await openEditor(t);
+    // Exercise the optional proxy here; tests/browser/apl.test.cjs uses a real VM.
+    await page.evaluate(() => { ArrayBoxConfig.APL_RUNTIME = 'server'; });
     await page.route('**/eval', route => {
         const { code } = route.request().postDataJSON();
         const results = {
@@ -520,6 +522,7 @@ test('mismatch output preserves boxed-array layout and scrolls within its panel'
 
 test('AoC data and output are excluded from shared links and execution logs', async t => {
     const { page, requests } = await openEditor(t);
+    await page.evaluate(() => { ArrayBoxConfig.APL_RUNTIME = 'server'; });
     await page.locator('#aocData').fill('private-puzzle-input\n');
     await run(page);
     await page.locator('#codeInput').focus();

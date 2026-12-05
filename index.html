@@ -26,6 +26,7 @@
     <!-- Backend configuration -->
     <script src="config.js"></script>
     <script src="config.local.js" onerror=""></script>
+    <script src="src/cross-origin-isolation.js"></script>
 
     <!-- Theme CSS with variables and syntax highlighting classes -->
     <link rel="stylesheet" href="src/theme.css">
@@ -1439,6 +1440,7 @@
                 <div class="loading-dot"></div>
                 <div class="loading-dot"></div>
                 <div class="loading-dot"></div>
+                <span id="runtimeStatus" role="status"></span>
             </div>
             <!-- Ctrl+Space primitive combo box -->
             <div class="primitive-combobox" id="primitiveCombobox">
@@ -2483,6 +2485,20 @@
         import { installMatrixRain } from './src/matrix-rain.js';
         import { prepareAocCode } from './src/aoc-input.js';
         import { installAocMode } from './src/aoc-mode.js?v=2';
+        import { createAplRunner } from './src/apl-runner.js';
+
+        if (await window.arrayBoxIsolation === 'reloading') await new Promise(() => {});
+
+        window.aplWasm = createAplRunner({ onStatus({ state }) {
+            const messages = {
+                loading: 'Loading Dyalog APL…',
+                resuming: 'Loading Dyalog APL (first visit downloads about 19 MiB)…',
+                downloading: 'Downloading Dyalog APL…',
+                booting: 'Starting Linux for Dyalog APL…',
+                starting: 'Starting Dyalog APL…',
+            };
+            document.getElementById('runtimeStatus').textContent = messages[state] || '';
+        } });
 
         // Glyph documentation by language
         const glyphDocsByLanguage = {
@@ -2925,6 +2941,9 @@
                 logo: 'assets/apl.png',
                 fontClass: 'apl',
                 evaluate: async (code, input) => {
+                    if (ArrayBoxConfig.APL_RUNTIME !== 'server') {
+                        return window.aplWasm.eval(code, input);
+                    }
                     const controller = new AbortController();
                     const timeout = setTimeout(() => controller.abort(), 15000);
                     try {
@@ -4487,6 +4506,7 @@
             // Show loading indicator and hide previous output
             output.classList.remove('show');
             loadingIndicator.classList.add('show');
+            document.getElementById('runtimeStatus').textContent = '';
 
             const input = aocMode?.input;
             const aocRevision = aocMode?.revision;
@@ -4502,7 +4522,7 @@
                 loadingIndicator.classList.remove('show');
                 evaluationInFlight = false;
             }
-            const aplTree = evaluationLanguage === 'apl' && (isTrainTree(result.output, 'apl') ||
+            const aplTree = evaluationLanguage === 'apl' && (result.aplFunctionTree || isTrainTree(result.output, 'apl') ||
                 (result.isAplFunction && /[┌┐└┘─│]/.test(result.output)));
             const jTree = evaluationLanguage === 'j' && isTrainTree(result.output, 'j');
             aocMode?.finish(result, aocRevision, {
@@ -4553,8 +4573,10 @@
                 output.innerHTML = result.outputHtml;
                 output.style.textAlign = '';
             } else if (aplTree) {
-                const { html: explainHtml, groups: explainGroups } = renderAplExplainTree(code, result.output);
-                output.innerHTML = `<span style="display:inline-block;text-align:left" id="explainTreeRoot">${explainHtml}</span>`;
+                const tree = result.aplFunctionTree;
+                const stdoutHtml = tree?.stdout ? escapeHtml(tree.stdout.replace(/\n$/, '')) + '\n' : '';
+                const { html: explainHtml, groups: explainGroups } = renderAplExplainTree(tree?.source ?? code, tree?.text ?? result.output);
+                output.innerHTML = stdoutHtml + `<span style="display:inline-block;text-align:left" id="explainTreeRoot">${explainHtml}</span>`;
                 output.style.textAlign = 'center';
                 const explainRoot = document.getElementById('explainTreeRoot');
                 if (explainRoot) {
