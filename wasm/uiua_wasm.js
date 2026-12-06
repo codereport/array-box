@@ -99,7 +99,7 @@ function __wbg_get_imports() {
         __wbg_getRandomValues_436a51d0629d84e1: function() { return handleError(function (arg0, arg1) {
             globalThis.crypto.getRandomValues(getArrayU8FromWasm0(arg0, arg1));
         }, arguments); },
-        __wbg_now_7a643646c66543d9: function() {
+        __wbg_now_cf3e498c8602935c: function() {
             const ret = performance.now();
             return ret;
         },
