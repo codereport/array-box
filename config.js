@@ -10,7 +10,7 @@
  */
 
 const ArrayBoxConfig = {
-    BACKEND_URL: 'https://attendance-encourage-escape-restrictions.trycloudflare.com',
+    BACKEND_URL: 'https://blvd-pollution-juvenile-entrepreneur.trycloudflare.com',
     
     // Example configurations:
     // BACKEND_URL: 'https://arraybox.your-domain.com',     // Custom domain with Cloudflare Tunnel
