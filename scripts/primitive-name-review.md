@@ -62,7 +62,6 @@ Search labels below differ from the bundled hover documentation. Some are useful
 | apl | [,](https://docs.dyalog.com/21.0/language-reference-guide/primitive-functions/ravel/) | ravel / catenate | ravel / catenate / laminate |
 | apl | [⍉](https://docs.dyalog.com/21.0/language-reference-guide/primitive-functions/transpose/) | transpose | transpose / dyadic transpose |
 | apl | [↑](https://docs.dyalog.com/21.0/language-reference-guide/primitive-functions/mix/) | mix (first) / take | mix / take |
-| apl | [⊃](https://docs.dyalog.com/21.0/language-reference-guide/primitive-functions/first/) | first (mix) / pick | first / disclose / pick |
 | apl | [⍋](https://docs.dyalog.com/21.0/language-reference-guide/primitive-functions/grade-up/) | grade up | grade up / dyadic grade up |
 | apl | [⍒](https://docs.dyalog.com/21.0/language-reference-guide/primitive-functions/grade-down/) | grade down | grade down / dyadic grade down |
 | apl | [/](https://docs.dyalog.com/21.0/language-reference-guide/primitive-functions/replicate/) | replicate / reduce | reduce / replicate |

@@ -193,7 +193,7 @@ export const aplGlyphNames = {
     '↑': 'mix (first) / take',
     '↓': 'split / drop',
     '⊂': 'enclose / partitioned enclose',
-    '⊃': 'first (mix) / pick',
+    '⊃': 'first / disclose / pick',
     '⊆': 'nest / partition',
     '∊': 'enlist / membership',
     '∩': 'intersection',
