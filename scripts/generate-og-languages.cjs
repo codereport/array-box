@@ -32,7 +32,7 @@ const LANGS = [
     { name: 'Uiua',    version: '0.20.0-dev.3',      file: 'uiua.png' },
     // Row 2
     { name: 'J',       version: 'J9.8.0-beta11',    file: 'j_logo.svg' },
-    { name: 'Kap',     version: '2026-12-20',        file: 'kap.png' },
+    { name: 'Kap',     version: '2026-12-21',        file: 'kap.png' },
     { name: 'TinyAPL', version: '0.13-beta',         file: 'tinyapl.svg' },
 ];
 
