@@ -1839,6 +1839,7 @@ export class ArrayKeyboard {
      * @param {Object} options.glyphDocs - Glyph documentation for hover tooltips { '⥊': { monadic: '...', ... }, ... }
      * @param {Array} options.tinyaplKeyboard - TinyAPL keyboard data with 4 prefix levels (optional)
      * @param {Function} options.onGlyphClick - Callback when a glyph is clicked: (glyph) => void (optional)
+     * @param {Function} options.onVisibilityChange - Callback when visibility changes: (visible) => void (optional)
      */
     constructor(options = {}) {
         this.keymap = options.keymap || {};
@@ -1860,6 +1861,7 @@ export class ArrayKeyboard {
         this.glyphDocs = options.glyphDocs || null;
         this.tinyaplKeyboard = options.tinyaplKeyboard || null;
         this.onGlyphClick = options.onGlyphClick || null;
+        this.onVisibilityChange = options.onVisibilityChange || null;
         
         this.wrapper = null;
         this.overlay = null;
@@ -3872,6 +3874,8 @@ export class ArrayKeyboard {
         this.keydownHandler = (e) => {
             // Only respond if enabled
             if (!this.enabled) return;
+            // Let focused buttons and links keep their native activation keys.
+            if ((e.key === ' ' || e.key === 'Enter') && e.target.closest('button, a')) return;
             
             // Don't intercept if search input is focused
             if (this.searchInput && document.activeElement === this.searchInput) {
@@ -3882,8 +3886,8 @@ export class ArrayKeyboard {
                     this.hide();
                     return;
                 }
-                // Ctrl+H to hide everything (keyboard, search, names, tooltip) and show help
-                if (e.ctrlKey && (e.key === 'h' || e.key === 'H')) {
+                // Ctrl+Shift+H to hide everything and let the app show help
+                if (!e.isComposing && e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && e.key.toLowerCase() === 'h') {
                     this.hide();
                     // Don't prevent default - let help screen toggle in index.html
                 }
@@ -3929,8 +3933,8 @@ export class ArrayKeyboard {
                 return;
             }
             
-            // Ctrl+H to hide everything (keyboard, search, names, tooltip) and show help
-            if (e.ctrlKey && (e.key === 'h' || e.key === 'H')) {
+            // Ctrl+Shift+H to hide everything and let the app show help
+            if (!e.isComposing && e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && e.key.toLowerCase() === 'h') {
                 this.hide();
                 // Don't prevent default - let help screen toggle in index.html
             }
@@ -4445,6 +4449,7 @@ export class ArrayKeyboard {
      * Show the keyboard
      */
     show() {
+        const wasVisible = this.isVisible();
         if (this.wrapper) {
             this.wrapper.classList.add('show');
             this._updateScale();
@@ -4461,12 +4466,14 @@ export class ArrayKeyboard {
         if (f1Tooltip) {
             f1Tooltip.classList.remove('show');
         }
+        if (!wasVisible) this.onVisibilityChange?.(true);
     }
     
     /**
      * Hide the keyboard
      */
     hide() {
+        const wasVisible = this.isVisible();
         if (this.wrapper) {
             this.wrapper.classList.remove('show');
         }
@@ -4481,6 +4488,7 @@ export class ArrayKeyboard {
             mainContainer.style.opacity = '';
             mainContainer.style.pointerEvents = '';
         }
+        if (wasVisible) this.onVisibilityChange?.(false);
     }
     
     /**

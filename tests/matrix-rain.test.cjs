@@ -193,7 +193,7 @@ test('the shortcut works over overlays, ignores held keys and composition, and s
         key: 'M', ctrlKey: true, shiftKey: true, repeat: true, bubbles: true
     })));
     assert.equal(await page.locator('.matrix-backdrop').count(), 1, 'holding the shortcut does not flicker the mode');
-    await page.keyboard.press('Control+h');
+    await page.keyboard.press('Control+Shift+h');
     await page.locator('#helpScreen.show').waitFor();
     assert.doesNotMatch(await page.locator('#helpScreen').textContent(), /matrix|rain|shift\s*\+\s*m/i);
     await finishSceneCycle(page);

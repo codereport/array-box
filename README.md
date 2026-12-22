@@ -96,7 +96,8 @@ Set `PORT` to choose a different preview port.
 | `Ctrl+Left/Right`    | Select AoC part 1 / part 2        |
 | `Ctrl+Up/Down`       | Switch language                  |
 | `Ctrl+K`             | Toggle keyboard overlay          |
-| `Ctrl+H`             | Toggle help screen               |
+| `Ctrl+Shift+H`       | Toggle help screen               |
+| `Ctrl+Z`             | Toggle zen mode outside text fields |
 | `Ctrl+B`             | Show fonts                       |
 | `Ctrl+Space`         | Open primitive search            |
 | `Ctrl+L`             | Create permalink (copy URL)      |
@@ -112,6 +113,11 @@ Set `PORT` to choose a different preview port.
 | `F1`                 | Show docs for glyph at cursor    |
 
 Permalinks remember the selected background in both Box and Advent of Code modes.
+
+The keyboard and help buttons stay at the bottom of the screen with their
+shortcuts. Click **zen mode** or press `Ctrl+Z` outside text fields to hide the
+bottom controls and Report Bug link; press it again to restore them. While editing,
+`Ctrl+Z` keeps its usual undo behavior.
 
 With multiple cursors, typing, glyph prefixes, deletion, and pasting edit every
 selection. Arrow keys move every cursor; hold `Shift` to select or `Ctrl` to move

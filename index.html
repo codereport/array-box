@@ -49,7 +49,7 @@
             display: flex;
             justify-content: center;
             min-height: 100vh;
-            padding: 35px;
+            padding: 35px 35px 110px;
         }
 
         .container {
@@ -271,7 +271,6 @@
             transition: opacity 0.15s ease-out, visibility 0s 0.15s;
         }
 
-        body.lang-picker-open .keyboard-hint,
         body.lang-picker-open .array-keyboard-wrapper,
         body.lang-picker-open .f1-doc-tooltip,
         body.lang-picker-open .help-screen,
@@ -636,69 +635,124 @@
             }
         }
 
-        .bug-report-container {
+        .app-footer {
             position: fixed;
-            bottom: 28px;
+            bottom: max(24px, env(safe-area-inset-bottom));
+            left: 35px;
             right: 35px;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 24px;
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-ligatures: none;
+            z-index: 12000;
+            pointer-events: none;
+        }
+
+        .app-footer > * {
+            pointer-events: auto;
+        }
+
+        .footer-toggles {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
+        }
+
+        .footer-toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: transparent;
+            color: #9ca3af;
+            font: inherit;
+            font-size: 16px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: color 0.15s, border-color 0.15s;
+        }
+
+        .footer-toggle:hover,
+        .footer-toggle[aria-pressed="true"] {
+            color: var(--text-color);
+            border-color: var(--text-color);
+        }
+
+        .app-footer kbd {
+            font: inherit;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        .footer-zen,
+        .bug-report {
+            color: #9ca3af;
+            font: inherit;
+            font-size: 14px;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .footer-zen {
+            justify-self: start;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 40px;
+            border: none;
+            background: none;
+            cursor: pointer;
         }
 
         .bug-report {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 24px;
-            font-variant-ligatures: none;
-            color: var(--border-hover);
-            text-decoration: none;
-            opacity: 0.6;
-            transition: opacity 0.2s;
+            justify-self: end;
+            padding-block: 10px;
         }
 
+        .footer-zen:hover,
         .bug-report:hover {
-            opacity: 1;
             color: var(--text-color);
         }
 
-        .bug-report-close {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 24px;
-            font-variant-ligatures: none;
-            color: var(--border-hover);
-            background: none;
-            border: none;
-            cursor: pointer;
-            opacity: 0;
-            transition: opacity 0.2s;
-            padding: 0;
+        .app-footer :focus-visible {
+            outline: 2px solid var(--focus-color);
+            outline-offset: 4px;
         }
 
-        .bug-report-container:hover .bug-report-close {
-            opacity: 0.6;
+        .app-footer[hidden] {
+            display: none;
         }
 
-        .bug-report-close:hover {
-            opacity: 1;
-            color: var(--text-color);
+        body.zen-mode {
+            padding-bottom: 35px;
         }
 
-        .keyboard-hint {
-            position: fixed;
-            bottom: 35px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 23px;
-            font-variant-ligatures: none;
-            color: var(--text-color);
-            opacity: 0.6;
-            pointer-events: none;
-            transition: opacity 0.5s ease-out;
-            z-index: 100;
+        @media (max-width: 800px) {
+            body { padding-bottom: 140px; }
+            .app-footer {
+                left: 16px;
+                right: 16px;
+                bottom: max(12px, env(safe-area-inset-bottom));
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .footer-toggles {
+                grid-column: 1 / -1;
+                grid-row: 1;
+                justify-content: center;
+                gap: 8px;
+            }
+            .footer-toggle { font-size: 14px; gap: 8px; padding: 10px; }
+            .app-footer kbd { font-size: 11px; }
         }
 
-        .keyboard-hint.hidden {
-            opacity: 0;
+        @media (max-width: 420px) {
+            .footer-toggle { flex-direction: column; gap: 4px; }
         }
 
         /* Ctrl+Space primitive combo box */
@@ -858,7 +912,7 @@
             background: var(--bg-gradient);
             z-index: 10001;
             display: none;
-            padding: 60px 80px;
+            padding: 60px 80px 140px;
             overflow-y: auto;
             font-family: 'JetBrains Mono', monospace;
             font-variant-ligatures: none;
@@ -925,17 +979,17 @@
 
         .help-screen .help-footer {
             position: fixed;
-            bottom: 40px;
+            bottom: 95px;
             left: 80px;
             color: #4b5563;
             font-size: 15px;
         }
 
         @media (max-width: 1100px) {
-            .help-screen { padding: 36px 32px 76px; }
+            .help-screen { padding: 36px 32px 140px; }
             .help-screen .help-inner { max-width: 640px; }
             .help-screen .help-columns { grid-template-columns: 1fr; }
-            .help-screen .help-footer { bottom: 24px; left: 32px; }
+            .help-screen .help-footer { bottom: 115px; left: 32px; }
         }
 
         @media (max-width: 600px) {
@@ -1463,8 +1517,6 @@
         <div class="explain-tooltip-pattern" id="explainTooltipPattern"></div>
     </div>
 
-    <div class="keyboard-hint" id="keyboardHint">ctrl+k keyboard • ctrl+h help</div>
-
     <!-- Help screen -->
     <div class="help-screen" id="helpScreen">
         <div class="help-inner">
@@ -1502,6 +1554,10 @@
                             <span class="help-desc">toggle keyboard overlay</span>
                         </div>
                         <div class="help-row">
+                            <span class="help-key">ctrl + z</span>
+                            <span class="help-desc">toggle zen mode</span>
+                        </div>
+                        <div class="help-row">
                             <span class="help-key">ctrl + b</span>
                             <span class="help-desc">show fonts</span>
                         </div>
@@ -1517,12 +1573,12 @@
                             <span class="help-key">ctrl + f</span>
                             <span class="help-desc">format code (no evaluation)</span>
                         </div>
-                    </div>
-                    <div class="help-column">
                         <div class="help-row">
                             <span class="help-key">ctrl + /</span>
                             <span class="help-desc">toggle comment</span>
                         </div>
+                    </div>
+                    <div class="help-column">
                         <div class="help-row">
                             <span class="help-key">ctrl + shift + ↑ ↓</span>
                             <span class="help-desc">add cursor above / below</span>
@@ -1566,6 +1622,10 @@
                         <div class="help-row">
                             <span class="help-key">ctrl + shift + a</span>
                             <span class="help-desc">toggle AoC mode</span>
+                        </div>
+                        <div class="help-row">
+                            <span class="help-key">ctrl + shift + h</span>
+                            <span class="help-desc">toggle help</span>
                         </div>
                     </div>
                 </div>
@@ -1633,10 +1693,14 @@
     <div class="compare-backdrop" id="compareBackdrop"></div>
     <div class="compare-screen" id="compareScreen"></div>
 
-    <div class="bug-report-container" id="bugReportContainer">
-        <button class="bug-report-close" onclick="document.getElementById('bugReportContainer').style.display='none'" title="Hide">×</button>
-        <a href="https://github.com/codereport/array-box/issues" target="_blank" class="bug-report">Report 🐞</a>
-    </div>
+    <footer class="app-footer" id="appFooter" aria-label="Editor controls">
+        <button type="button" class="footer-zen" id="zenToggle" aria-keyshortcuts="Control+Z" title="Hide bottom controls. Ctrl+Z toggles zen mode outside text fields.">zen mode <kbd>ctrl + z</kbd></button>
+        <div class="footer-toggles">
+            <button type="button" class="footer-toggle" id="keyboardToggle" aria-pressed="false" aria-controls="visualKeyboard" aria-keyshortcuts="Control+K">keyboard <kbd>ctrl + k</kbd></button>
+            <button type="button" class="footer-toggle" id="helpToggle" aria-pressed="false" aria-controls="helpScreen" aria-keyshortcuts="Control+Shift+H">help <kbd>ctrl + shift + h</kbd></button>
+        </div>
+        <a href="https://github.com/codereport/array-box/issues" target="_blank" rel="noopener noreferrer" class="bug-report">report 🐞</a>
+    </footer>
 
     <!-- CBQN WASM Loader -->
     <script>
@@ -3225,18 +3289,43 @@
 
         // Help screen
         const helpScreen = document.getElementById('helpScreen');
+        const appFooter = document.getElementById('appFooter');
+        const keyboardToggle = document.getElementById('keyboardToggle');
+        const helpToggle = document.getElementById('helpToggle');
+
+        function setHelpScreenVisible(visible) {
+            if (visible) {
+                closeLangPicker();
+                visualKeyboard?.hide();
+                fontsScreen.classList.remove('show');
+                closeCompareTable();
+                hideF1Tooltip();
+                codeInput.blur();
+            }
+            helpScreen.classList.toggle('show', visible);
+            helpToggle.setAttribute('aria-pressed', String(visible));
+        }
 
         function toggleHelpScreen() {
-            if (!helpScreen.classList.contains('show')) {
-                // Dismiss F1 tooltip when opening help screen
-                hideF1Tooltip();
-            }
-            helpScreen.classList.toggle('show');
+            setHelpScreenVisible(!isHelpScreenVisible());
         }
 
         function isHelpScreenVisible() {
             return helpScreen.classList.contains('show');
         }
+
+        function toggleZenMode() {
+            appFooter.hidden = !appFooter.hidden;
+            document.body.classList.toggle('zen-mode', appFooter.hidden);
+            if (appFooter.hidden && appFooter.contains(document.activeElement)) {
+                document.activeElement.blur();
+            }
+            constrainHeights();
+        }
+
+        keyboardToggle.addEventListener('click', () => visualKeyboard?.toggle());
+        helpToggle.addEventListener('click', toggleHelpScreen);
+        document.getElementById('zenToggle').addEventListener('click', toggleZenMode);
 
         // Fonts screen
         const fontsScreen = document.getElementById('fontsScreen');
@@ -3658,13 +3747,27 @@
             e.stopImmediatePropagation();
             if (e.repeat) return;
             closeLangPicker();
-            helpScreen.classList.remove('show');
+            setHelpScreenVisible(false);
             fontsScreen.classList.remove('show');
             aocMode?.toggle();
             codeInput.focus();
         }, true);
 
         document.addEventListener('keydown', (e) => {
+            if (!e.isComposing && e.ctrlKey && !e.altKey && !e.metaKey) {
+                const key = e.key.toLowerCase();
+                if (e.shiftKey && key === 'h') {
+                    e.preventDefault();
+                    if (!e.repeat) toggleHelpScreen();
+                    return;
+                }
+                if (!e.shiftKey && key === 'z' &&
+                    !e.target.closest('input, textarea, select') && !e.target.isContentEditable) {
+                    e.preventDefault();
+                    if (!e.repeat) toggleZenMode();
+                    return;
+                }
+            }
             if (!e.isComposing && e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey && e.key.toLowerCase() === 'l') {
                 e.preventDefault();
                 handleCreatePermalink();
@@ -3719,13 +3822,6 @@
                 return;
             }
 
-            // Ctrl+H to toggle help screen
-            if (e.ctrlKey && e.key === 'h') {
-                e.preventDefault();
-                toggleHelpScreen();
-                return;
-            }
-
             // Ctrl+B to toggle fonts screen
             if (e.ctrlKey && e.key === 'b') {
                 e.preventDefault();
@@ -3743,7 +3839,7 @@
             // Escape to close help screen if visible
             if (e.key === 'Escape' && isHelpScreenVisible()) {
                 e.preventDefault();
-                helpScreen.classList.remove('show');
+                setHelpScreenVisible(false);
                 return;
             }
 
@@ -3810,7 +3906,7 @@
             const comboboxInputEl = document.getElementById('comboboxInput');
 
             if (document.activeElement !== codeInput &&
-                !e.target.closest('.tinyapl-evaluation, .aoc-panel') &&
+                !e.target.closest('.tinyapl-evaluation, .aoc-panel, .app-footer') &&
                 document.activeElement !== comboboxInputEl &&
                 !keyboardWrapper &&
                 !isHelpScreenVisible() &&
@@ -4535,7 +4631,7 @@
             if (!result.success && /help/i.test(code)) {
                 const helpTip = document.createElement('div');
                 helpTip.className = 'evaluation-help-tip';
-                helpTip.textContent = 'Tip: Ctrl + H for Help';
+                helpTip.textContent = 'Tip: Ctrl + Shift + H for Help';
                 output.appendChild(helpTip);
             }
             output.className = `output show ${langConfig.fontClass} ${result.success ? '' : 'error'}${result.tinyaplFunctionTree ? ' train-tree' : ''}`;
@@ -4661,7 +4757,8 @@
         // Output won't shrink below ~5 lines. Only then does the input shrink.
         function constrainHeights() {
             const evaluationRoot = output.classList.contains('show') ? output.querySelector('.tinyapl-evaluation') : null;
-            const containerMaxH = window.innerHeight - (evaluationRoot ? 140 : 70);
+            const footerSpace = appFooter.hidden ? 0 : window.innerHeight - appFooter.getBoundingClientRect().top + 50;
+            const containerMaxH = Math.max(98, window.innerHeight - Math.max(evaluationRoot ? 140 : 70, footerSpace));
             const gap = 24; // margin-top on output
             const minOutputH = 375; // ~5 lines at 42px
 
@@ -4690,7 +4787,7 @@
                 container.style.maxWidth = `${Math.min(window.innerWidth - 70, sharedWidth)}px`;
 
                 // Fit the whole diagram before falling back to output scrolling.
-                // Leave space below the panel for the fixed keyboard hint.
+                // Leave space below the panel for the bottom controls.
                 const available = Math.max(240, containerMaxH - inputH - gap);
                 const otherHeight = output.scrollHeight - evaluationRoot.offsetHeight +
                     parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
@@ -4984,12 +5081,23 @@
             glyphDocs: aplConfig.glyphDocs,
             docLinks: aplConfig.docLinks,
             logoPath: aplConfig.logoPath,
+            onVisibilityChange: (visible) => {
+                keyboardToggle.setAttribute('aria-pressed', String(visible));
+                if (visible) {
+                    closeLangPicker();
+                    setHelpScreenVisible(false);
+                    fontsScreen.classList.remove('show');
+                    closeCompareTable();
+                    codeInput.blur();
+                }
+            },
             onGlyphClick: (glyph) => {
                 codeInput.focus();
                 insertText(codeInput, glyph);
                 applySyntaxHighlighting();
             }
         });
+        visualKeyboard.wrapper.id = 'visualKeyboard';
 
         // Load initial language state and play the startup wheel animation.
         initializeStartupState();
@@ -5000,16 +5108,6 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({})
         }).catch(() => {}); // Ignore if server not running
-
-        // Show keyboard hint for 10 seconds
-        const keyboardHint = document.getElementById('keyboardHint');
-        setTimeout(() => {
-            keyboardHint.classList.add('hidden');
-            // Remove from DOM after fade out completes
-            setTimeout(() => {
-                keyboardHint.remove();
-            }, 500);
-        }, 10000);
 
         // ========================================
         // Ctrl+Space Primitive Combo Box
