@@ -93,10 +93,10 @@ $declare :export ⊥
 }
 
 ∇ (A) ⊤ (B) {
-  if (⍬≡⍴A) {
-    A scalarEncode B
-  } else {
-    (⌽A) vectorEncode B
+  when {
+    (1≡A)  { (1,⍴B) ⍴ 0 }
+    (⍬≡⍴A) { A scalarEncode B }
+    (1)    { (⌽A) vectorEncode B }
   }
 }
 
