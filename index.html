@@ -4367,7 +4367,8 @@
         async function initializeStartupState() {
             const urlParams = new URLSearchParams(window.location.search);
             setZenMode(urlParams.get('zen') === '1');
-            const backgroundReady = urlParams.has('bg') ? matrixRain.setScene(urlParams.get('bg')) : null;
+            const backgroundReady = urlParams.has('bg')
+                ? matrixRain.setScene(urlParams.get('bg'), { animate: false }) : null;
             const langParam = urlParams.get('lang');
             const overlayParam = urlParams.get('kb');
             const langFromParam = languages[langParam] ? langParam : null;

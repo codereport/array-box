@@ -24,6 +24,12 @@ for (const { name, hash, reducedMotion, failImage } of [
         t.after(async () => { releaseImage(); await page.close(); });
         await page.addInitScript(() => {
             window.startupView = null;
+            window.wallpaperFades = [];
+            const animate = Element.prototype.animate;
+            Element.prototype.animate = function(...args) {
+                if (this.matches('.matrix-wallpaper')) window.wallpaperFades.push(this.dataset.scene);
+                return animate.apply(this, args);
+            };
             // Capture the first frame of the wheel, before the test can skip it.
             new MutationObserver(() => {
                 if (window.startupView || !document.querySelector('#languageButton.startup-spinning')) return;
@@ -61,7 +67,13 @@ for (const { name, hash, reducedMotion, failImage } of [
         assert.deepEqual(await page.evaluate(() => window.startupView), {
             zen: true, footerHidden: true, scene: 'yosemite', imageLoaded: !failImage, opacity: 1,
         });
+        assert.deepEqual(await page.evaluate(() => window.wallpaperFades), [], 'the initial background appears without fading');
         await page.keyboard.press('Space');
         await page.locator('#languageButton.startup-spinning').waitFor({ state: 'hidden' });
+        if (reducedMotion === 'no-preference' && !failImage) {
+            await page.keyboard.press('Control+Shift+m');
+            await page.waitForFunction(() => window.wallpaperFades.length > 0);
+            assert.deepEqual(await page.evaluate(() => window.wallpaperFades), ['personal-lakeside'], 'switching backgrounds still fades');
+        }
     });
 }
