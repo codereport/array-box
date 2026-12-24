@@ -5,6 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ArrayBox</title>
 
+    <!-- Prevent the default editor from painting before a URL background is ready. -->
+    <script>
+        (() => {
+            const background = new URLSearchParams(location.search).get('bg');
+            if (background && background !== 'none') document.documentElement.classList.add('background-pending');
+        })();
+    </script>
+    <style>
+        html.background-pending { background: #101722; }
+        html.background-pending body { opacity: 0; }
+    </style>
+
     <!-- Default Open Graph / Social Media Preview -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://arraybox.dev">
@@ -2546,7 +2558,7 @@
         import { mapUiuaSelections } from './src/uiua-editor.js';
         import { translatePrimitives, translateArrayLiterals, clearTranslationCache } from './src/primitive-translate.js';
         import { primitiveMap, compareLanguages, lookupPrimitive, parsePrimitives, getPrimitiveName, getEquivalent, hasValence, isScalar, getAvailableRanks, getDefaultRank } from './src/primitive-compare.js';
-        import { installMatrixRain } from './src/matrix-rain.js';
+        import { installMatrixRain } from './src/matrix-rain.js?v=2';
         import { prepareAocCode } from './src/aoc-input.js';
         import { installAocMode } from './src/aoc-mode.js?v=2';
         import { createAplRunner } from './src/apl-runner.js';
@@ -4367,8 +4379,9 @@
         async function initializeStartupState() {
             const urlParams = new URLSearchParams(window.location.search);
             setZenMode(urlParams.get('zen') === '1');
-            const backgroundReady = urlParams.has('bg')
-                ? matrixRain.setScene(urlParams.get('bg'), { animate: false }) : null;
+            const backgroundReady = Promise.resolve(urlParams.has('bg')
+                ? matrixRain.setScene(urlParams.get('bg'), { animate: false }) : null)
+                .finally(() => document.documentElement.classList.remove('background-pending'));
             const langParam = urlParams.get('lang');
             const overlayParam = urlParams.get('kb');
             const langFromParam = languages[langParam] ? langParam : null;

@@ -280,6 +280,7 @@ test('AoC link parameters are validated and unknown backgrounds are ignored', as
     assert.equal(await page.locator('#aocDay').inputValue(), '1');
     assert.equal(await page.locator('#aocPart1').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('.matrix-backdrop').count(), 0);
+    assert.equal(await page.locator('body').evaluate(body => getComputedStyle(body).opacity), '1');
     assert.equal(await storage(page), JSON.stringify(saved));
 });
 
