@@ -24,6 +24,7 @@ export function installMatrixRain(initialGlyphs, inputElement, getGlyphColor = (
     let ambientField = null;
     let sceneIndex = -1;
     let sceneTime = 0;
+    let sceneReady = Promise.resolve();
     let activePhoto = null;
     let sceneStatus = null;
     let statusTimer = null;
@@ -244,6 +245,7 @@ export function installMatrixRain(initialGlyphs, inputElement, getGlyphColor = (
     function revealScene(photo) {
         if (!backdrop || activePhoto !== photo) return;
         photo.classList.add('is-visible');
+        let ready = Promise.resolve();
         if (reducedMotion.matches) {
             removeCoveredLayers(photo);
         } else {
@@ -253,7 +255,7 @@ export function installMatrixRain(initialGlyphs, inputElement, getGlyphColor = (
             const fade = photo.animate([{ opacity: 0 }, { opacity: 1 }], {
                 duration: SCENE_FADE_MS, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'both',
             });
-            fade.finished.then(() => {
+            ready = fade.finished.then(() => {
                 fade.cancel();
                 photo.style.removeProperty('will-change');
                 removeCoveredLayers(photo);
@@ -261,6 +263,7 @@ export function installMatrixRain(initialGlyphs, inputElement, getGlyphColor = (
         }
         // Decode the following photo ahead of the next shortcut press.
         preloadNextPhoto();
+        return ready;
     }
 
     async function updateNature(scene, photo = activePhoto) {
@@ -343,8 +346,8 @@ export function installMatrixRain(initialGlyphs, inputElement, getGlyphColor = (
         }
         const imageReady = poster.decode().catch(() => {});
         const worldReady = updateNature(scene, photo);
-        Promise.all([imageReady, worldReady]).then(() => {
-            if (backdrop === enabledBackdrop) revealScene(photo);
+        sceneReady = Promise.all([imageReady, worldReady]).then(() => {
+            if (backdrop === enabledBackdrop) return revealScene(photo);
         });
 
         sceneStatus.replaceChildren();
@@ -421,6 +424,7 @@ export function installMatrixRain(initialGlyphs, inputElement, getGlyphColor = (
         activePhoto = sceneStatus = ambientField = null;
         sceneIndex = -1;
         sceneTime = 0;
+        sceneReady = Promise.resolve();
         streams = [];
         highlights.clear();
         pendingInsertion = null;
@@ -505,7 +509,10 @@ export function installMatrixRain(initialGlyphs, inputElement, getGlyphColor = (
         setScene(id) {
             if (id === 'none') { disable(); return; }
             const index = BACKGROUND_SCENES.findIndex(scene => scene.id === id);
-            if (index >= 0) selectScene(index);
+            if (index >= 0) {
+                selectScene(index);
+                return sceneReady;
+            }
         },
         setGlyphs(glyphs) {
             glyphPool = [...glyphs];

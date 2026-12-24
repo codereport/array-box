@@ -4366,11 +4366,14 @@
 
         async function initializeStartupState() {
             const urlParams = new URLSearchParams(window.location.search);
+            setZenMode(urlParams.get('zen') === '1');
+            const backgroundReady = urlParams.has('bg') ? matrixRain.setScene(urlParams.get('bg')) : null;
             const langParam = urlParams.get('lang');
             const overlayParam = urlParams.get('kb');
             const langFromParam = languages[langParam] ? langParam : null;
             const langFromOverlay = languages[overlayParam] ? overlayParam : null;
-            const permalinkState = await loadFromPermalink();
+            // Show the URL's view settings before the logo wheel, including on a cold image load.
+            const [permalinkState] = await Promise.all([loadFromPermalink(), backgroundReady]);
             const initialLanguage = permalinkState?.lang || langFromOverlay || langFromParam || 'apl';
 
             await playStartupLanguageSpin(initialLanguage);
@@ -4378,9 +4381,6 @@
             if (initialLanguage !== currentLanguage) {
                 switchLanguage(initialLanguage);
             }
-            if (urlParams.has('bg')) matrixRain.setScene(urlParams.get('bg'));
-            setZenMode(urlParams.get('zen') === '1');
-
             if (permalinkState) {
                 setInputText(permalinkState.code);
                 aocMode?.restore({ code: permalinkState.code });
