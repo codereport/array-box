@@ -180,6 +180,52 @@ test('ordinary links restore an animated background and ignore the reader\'s rem
     assert.equal(withoutBackground.search, '');
 });
 
+test('zen links restore Yosemite and preserve the current mode in empty and code links', async t => {
+    const { page, requests, links } = await openEditor(t, { url: '/?aoc=0&lang=apl&zen=1&bg=yosemite' });
+    const assertZen = async (page, enabled) => {
+        assert.equal(await page.locator('#appFooter').isVisible(), !enabled);
+        assert.equal(await page.locator('.bug-report').isVisible(), !enabled);
+        assert.equal(await page.locator('body').evaluate(body => body.classList.contains('zen-mode')), enabled);
+    };
+    await assertZen(page, true);
+    assert.equal(await page.locator('body').getAttribute('data-matrix-scene'), 'yosemite');
+    const emptyLink = await copyLink(page);
+    assert.equal(emptyLink.searchParams.get('zen'), '1');
+    assert.equal(emptyLink.searchParams.get('bg'), 'yosemite');
+    assert.equal(emptyLink.hash, '');
+    assert.equal(requests.filter(request => request.path.endsWith('/p')).length, 0);
+    await startup(page, emptyLink.href);
+    await assertZen(page, true);
+
+    await page.locator('#codeInput').fill('1+2');
+    const codeLink = await copyLink(page);
+    assert.equal(codeLink.searchParams.get('zen'), '1');
+    assert.equal(codeLink.searchParams.get('bg'), 'yosemite');
+    assert.ok(codeLink.hash);
+    const reader = await openEditor(t, { url: codeLink.href, links });
+    await reader.page.locator('#output.show').waitFor();
+    await assertZen(reader.page, true);
+    assert.equal(await reader.page.locator('#codeInput').textContent(), '1+2');
+    assert.equal(await reader.page.locator('body').getAttribute('data-matrix-scene'), 'yosemite');
+    await reader.page.evaluate(() => document.activeElement.blur());
+    await reader.page.keyboard.press('Control+z');
+    await assertZen(reader.page, false);
+    const ordinaryLink = await copyLink(reader.page);
+    assert.equal(ordinaryLink.searchParams.has('zen'), false, 'sharing uses the current mode instead of a stale URL parameter');
+    await startup(reader.page, ordinaryLink.href);
+    await assertZen(reader.page, false);
+});
+
+test('disabled, empty, and invalid zen parameters keep the controls visible', async t => {
+    const { page } = await openEditor(t, { url: '/?aoc=0&lang=apl&zen=0' });
+    for (const value of ['0', '', 'invalid']) {
+        if (value !== '0') await startup(page, `/?aoc=0&lang=apl&zen=${value}`);
+        assert.equal(await page.locator('#appFooter').isVisible(), true);
+        assert.equal(await page.locator('.bug-report').isVisible(), true);
+        assert.equal(await page.locator('body.zen-mode').count(), 0);
+    }
+});
+
 test('older plain permalinks still open as ordinary code without private input', async t => {
     const saved = remembered();
     const { page, requests } = await openEditor(t, { url: '/#old1', savedState: saved,

@@ -118,6 +118,8 @@ The keyboard and help buttons stay at the bottom of the screen with their
 shortcuts. Click **zen mode** or press `Ctrl+Z` outside text fields to hide the
 bottom controls and Report Bug link; press it again to restore them. While editing,
 `Ctrl+Z` keeps its usual undo behavior.
+Open `?zen=1` to start in zen mode, or `?zen=1&bg=yosemite` to add the Yosemite
+background. Permalinks preserve zen mode alongside the selected background.
 
 With multiple cursors, typing, glyph prefixes, deletion, and pasting edit every
 selection. Arrow keys move every cursor; hold `Shift` to select or `Ctrl` to move

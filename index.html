@@ -3314,13 +3314,17 @@
             return helpScreen.classList.contains('show');
         }
 
-        function toggleZenMode() {
-            appFooter.hidden = !appFooter.hidden;
-            document.body.classList.toggle('zen-mode', appFooter.hidden);
-            if (appFooter.hidden && appFooter.contains(document.activeElement)) {
+        function setZenMode(enabled) {
+            appFooter.hidden = enabled;
+            document.body.classList.toggle('zen-mode', enabled);
+            if (enabled && appFooter.contains(document.activeElement)) {
                 document.activeElement.blur();
             }
             constrainHeights();
+        }
+
+        function toggleZenMode() {
+            setZenMode(!appFooter.hidden);
         }
 
         keyboardToggle.addEventListener('click', () => visualKeyboard?.toggle());
@@ -4129,6 +4133,7 @@
             const code = getInputText();
             const params = new URLSearchParams(aocMode?.permalinkParams);
             if (matrixRain.sceneId) params.set('bg', matrixRain.sceneId);
+            if (appFooter.hidden) params.set('zen', '1');
 
             // If editor is empty, generate a lightweight param-based link
             if (!code.trim()) {
@@ -4374,6 +4379,7 @@
                 switchLanguage(initialLanguage);
             }
             if (urlParams.has('bg')) matrixRain.setScene(urlParams.get('bg'));
+            setZenMode(urlParams.get('zen') === '1');
 
             if (permalinkState) {
                 setInputText(permalinkState.code);
