@@ -606,7 +606,7 @@ export const bqnGlyphDocs = {
         },
         "dyad": {
             "name": "Index Of",
-            "description": "First index of each major cell of 𝕩 in 𝕨. Rank of 𝕩 must be at least cell rank of 𝕨. If a cell is not found in 𝕨, the length of 𝕨 (≠𝕨) is used for that position.",
+            "description": "First index of each cell of 𝕩 in the major cells of 𝕨. Rank of 𝕩 must be at least cell rank of 𝕨. If a cell is not found in 𝕨, the length of 𝕨 (≠𝕨) is used for that position.",
             "example": "5‿6‿2‿2‿5‿1 ⊐ 5‿7‿1‿6\n⟨ 0 6 5 1 ⟩\n\n    b ← 3‿3 ⥊ 0‿1‿2‿9‿0‿9‿0‿1‿2\n\n    b ⊐ ≍9‿0‿9\n⟨ 1 ⟩"
         }
     },
@@ -621,7 +621,7 @@ export const bqnGlyphDocs = {
         },
         "dyad": {
             "name": "Progressive Index Of",
-            "description": "Index of the first unused match of each major cell of 𝕩 in 𝕨. If there are no more matches left, the length of 𝕨 is placed in that position.",
+            "description": "Index of the first unused match of each cell of 𝕩 in the major cells of 𝕨. If there are no more matches left, the length of 𝕨 is placed in that position.",
             "example": "\"aaa\" ⊒ \"aaaaa\"\n⟨ 0 1 2 3 3 ⟩\n\n    \"aaabb\" ⊒ \"ababababab\"\n⟨ 0 3 1 4 2 5 5 5 5 5 ⟩"
         }
     },
