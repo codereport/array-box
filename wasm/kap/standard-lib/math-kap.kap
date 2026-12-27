@@ -59,6 +59,7 @@ $namespace kap
   }
 }
 
+$declare :refdoc ⌹ "matrixdivide"
 $declare :export ⌹
 
 ∇ (A) ⊥ (B) {
@@ -66,6 +67,7 @@ $declare :export ⌹
   +⌿ (×⍀ ¯1↓1⍪(0×B) (+⍤¯1) ⌽A) × ⊖B
 }
 
+$declare :refdoc ⊥ "decode"
 $declare :export ⊥
 
 ∇ (A) scalarEncode (B) {
@@ -100,4 +102,5 @@ $declare :export ⊥
   }
 }
 
+$declare :refdoc ⊤ "encode"
 $declare :export ⊤
