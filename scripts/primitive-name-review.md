@@ -23,7 +23,7 @@ Search labels below differ from the bundled hover documentation. Some are useful
 | kap | [λ](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L286) | lambda | create function reference |
 | kap | [←](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc) | assign | assignment |
 | kap | [⇐](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L266) | const assign | local function declaration |
-| kap | [→](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2788) | guard | return / conditional return |
+| kap | [→](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2787) | guard | return / conditional return |
 | kap | [⋄](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc) | statement sep | statement separator |
 | kap | [⍺](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc) | left arg | left argument |
 | kap | [⍵](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc) | right arg | right argument |
