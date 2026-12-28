@@ -2999,7 +2999,30 @@
                 name: 'APL',
                 logo: 'assets/apl.png',
                 fontClass: 'apl',
-                evaluate: (code, input) => window.aplWasm.eval(code, input)
+                evaluate: async (code, input) => {
+                    const startTime = performance.now();
+                    let result;
+                    try {
+                        result = await window.aplWasm.eval(code, input);
+                    } catch (error) {
+                        result = { success: false, output: error.message || String(error) };
+                    }
+                    const duration = Math.round(performance.now() - startTime);
+
+                    // Log to server manager (fire and forget)
+                    fetch(`${ArrayBoxConfig.getServiceUrl('log')}/log`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            language: 'apl',
+                            code: code,
+                            success: result.success,
+                            duration: duration
+                        })
+                    }).catch(() => {});
+
+                    return result;
+                }
             },
             kap: {
                 name: 'Kap',
