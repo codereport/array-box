@@ -5,6 +5,7 @@ $namespace kap
         ((≠keyindex)/keys) ,[0.5] ⍞fn¨ keyindex⫇values
 }
 
+$declare :refdoc ⌸ "key"
 $declare :export ⌸
 
 ⎕p ⇐ (⊣ io:print)
