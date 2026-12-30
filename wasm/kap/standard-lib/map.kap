@@ -6,6 +6,7 @@ $namespace map
   m map:with pairs ({ (↑⍺) ⍮ (⊃(null≡⍵) ⊇ (⊃⍵) ⍬),⊂↑↓⍺ }⍤1 0) m map:get ,null 1 ↑ pairs
 }
 
+$declare :refdoc appendTo "map_appendto"
 $declare :export appendTo
 
 ∇ (p) find2 (m) {
