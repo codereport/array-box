@@ -4,26 +4,26 @@ Search labels below differ from the bundled hover documentation. Some are useful
 
 | Language | Glyph | Search label | Documentation name |
 | --- | --- | --- | --- |
-| kap | [⌈](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1014) | ceiling / max | ceiling / maximum |
-| kap | [⌊](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L999) | floor / min | floor / minimum |
-| kap | [⍟](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L773) | natural log / log base | natural logarithm / logarithm |
-| kap | [~](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L968) | not / without | logical not / without |
-| kap | [≤](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L882) | less or equal | less than or equal |
-| kap | [≥](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L892) | greater or equal | greater than or equal |
-| kap | [≢](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1064) | major axis size / compare not equal | tally (major axis size) / compare not equal |
-| kap | [⍲](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L950) | nand | logical nand |
-| kap | [⍱](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L960) | nor | logical nor |
-| kap | [⌹](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2022) | matrix inverse / matrix divide | matrix inverse / matrix division |
-| kap | [/](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2177) | replicate / reduce | reduce / replicate |
-| kap | [⌿](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2226) | replicate first / reduce first | reduce first / replicate first |
-| kap | [⍨](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2271) | commute / duplicate | duplicate / commute |
-| kap | [⍕](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1812) | format | format / format with pattern |
+| kap | [⌈](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1054) | ceiling / max | ceiling / maximum |
+| kap | [⌊](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1039) | floor / min | floor / minimum |
+| kap | [⍟](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L787) | natural log / log base | natural logarithm / logarithm |
+| kap | [~](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1008) | not / without | logical not / without |
+| kap | [≤](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L922) | less or equal | less than or equal |
+| kap | [≥](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L932) | greater or equal | greater than or equal |
+| kap | [≢](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1104) | major axis size / compare not equal | tally (major axis size) / compare not equal |
+| kap | [⍲](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L990) | nand | logical nand |
+| kap | [⍱](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1000) | nor | logical nor |
+| kap | [⌹](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2091) | matrix inverse / matrix divide | matrix inverse / matrix division |
+| kap | [/](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2246) | replicate / reduce | reduce / replicate |
+| kap | [⌿](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2295) | replicate first / reduce first | reduce first / replicate first |
+| kap | [⍨](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2340) | commute / duplicate | duplicate / commute |
+| kap | [⍕](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L1881) | format | format / format with pattern |
 | kap | [⍞](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L300) | quote-quad | apply function reference |
 | kap | [⍬](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc) | zilde (empty) | zilde (empty numeric vector) |
 | kap | [λ](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L286) | lambda | create function reference |
 | kap | [←](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc) | assign | assignment |
 | kap | [⇐](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L266) | const assign | local function declaration |
-| kap | [→](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2843) | guard | return / conditional return |
+| kap | [→](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc?display=source#L2910) | guard | return / conditional return |
 | kap | [⋄](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc) | statement sep | statement separator |
 | kap | [⍺](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc) | left arg | left argument |
 | kap | [⍵](https://codeberg.org/loke/array/src/branch/master/docs/reference.asciidoc) | right arg | right argument |
